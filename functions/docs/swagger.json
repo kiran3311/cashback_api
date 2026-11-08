@@ -9,6 +9,14 @@
     {
       "url": "http://localhost:5001",
       "description": "Local development server"
+    },
+    {
+      "url": "http://72.62.195.21:5001",
+      "description": "Production IP server"
+    },
+    {
+      "url": "https://us-central1-my-cashback-app.cloudfunctions.net/api",
+      "description": "Firebase production API"
     }
   ],
   "tags": [
@@ -52,10 +60,33 @@
         },
         "responses": {
           "200": {
-            "description": "User added"
+            "description": "User added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "id": "user_doc_id",
+                  "message": "User added!"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -66,10 +97,41 @@
         "summary": "Get all users",
         "responses": {
           "200": {
-            "description": "Users fetched successfully"
+            "description": "Users fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "example": [
+                  {
+                    "id": "user_doc_id",
+                    "name": "Rahul Kumar",
+                    "email": "rahul@example.com",
+                    "mobile": "9876543210",
+                    "profile": "customer"
+                  }
+                ]
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -96,10 +158,64 @@
         },
         "responses": {
           "200": {
-            "description": "Register response"
+            "description": "Register response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "registered": {
+                    "summary": "Registration succeeded",
+                    "value": {
+                      "success": true,
+                      "errorCode": 0,
+                      "message": "User registered successfully",
+                      "userId": "user_doc_id"
+                    }
+                  },
+                  "missingFields": {
+                    "summary": "Required fields are missing",
+                    "value": {
+                      "success": false,
+                      "errorCode": 2,
+                      "message": "All fields required"
+                    }
+                  },
+                  "duplicateEmail": {
+                    "summary": "Email already registered",
+                    "value": {
+                      "success": false,
+                      "errorCode": 1,
+                      "message": "Email already registered"
+                    }
+                  },
+                  "duplicateMobile": {
+                    "summary": "Mobile number already registered",
+                    "value": {
+                      "success": false,
+                      "errorCode": 1,
+                      "message": "Mobile number already registered"
+                    }
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -123,10 +239,246 @@
         },
         "responses": {
           "200": {
-            "description": "Login response"
+            "description": "Login response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Login succeeded",
+                    "value": {
+                      "success": true,
+                      "errorCode": 0,
+                      "message": "Login successful",
+                      "user": {
+                        "userId": "user_doc_id",
+                        "name": "Rahul Kumar",
+                        "email": "rahul@example.com",
+                        "mobile": "9876543210",
+                        "profile": "customer"
+                      }
+                    }
+                  },
+                  "missingInput": {
+                    "summary": "Email or mobile is missing",
+                    "value": {
+                      "success": false,
+                      "errorCode": 1,
+                      "message": "Email/Mobile and password required"
+                    }
+                  },
+                  "notFound": {
+                    "summary": "User not found",
+                    "value": {
+                      "success": false,
+                      "errorCode": 1,
+                      "message": "User not found"
+                    }
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deleteAccount": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Preview or schedule deletion of the caller's account",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["userId"],
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "confirmDeletion": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              },
+              "examples": {
+                "preview": {
+                  "value": {
+                    "userId": "user_doc_id"
+                  }
+                },
+                "confirm": {
+                  "value": {
+                    "userId": "user_doc_id",
+                    "confirmDeletion": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reference warning returned or deletion already scheduled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "preview": {
+                    "summary": "Preview account references",
+                    "value": {
+                      "success": true,
+                      "status": "confirmation_required",
+                      "warningRequired": true,
+                      "requiresConfirmation": true,
+                      "message": "This account is referenced by other records. Review the references and confirm deletion to schedule it.",
+                      "references": {
+                        "shops": 1,
+                        "offers": 2,
+                        "cashbackAsShopkeeper": 4,
+                        "cashbackAsCustomer": 3,
+                        "customerLinksAsShopkeeper": 2,
+                        "customerLinksAsCustomer": 1,
+                        "notificationLogs": 0
+                      }
+                    }
+                  },
+                  "alreadyPending": {
+                    "summary": "Deletion already scheduled",
+                    "value": {
+                      "success": true,
+                      "status": "pending_deletion",
+                      "message": "Account deletion is already scheduled",
+                      "scheduledDeletionAt": "2026-11-23T10:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Deletion scheduled for 15 days from confirmation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "status": "pending_deletion",
+                  "message": "Account deletion is scheduled. The account will be permanently deleted after 15 days.",
+                  "deletionRequestedAt": "2026-11-08T10:00:00.000Z",
+                  "scheduledDeletionAt": "2026-11-23T10:00:00.000Z",
+                  "references": {
+                    "shops": 1,
+                    "offers": 2,
+                    "cashbackAsShopkeeper": 4,
+                    "cashbackAsCustomer": 3,
+                    "customerLinksAsShopkeeper": 2,
+                    "customerLinksAsCustomer": 1,
+                    "notificationLogs": 0
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "userId is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, or expired Firebase ID token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "A Firebase ID token is required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not own this user account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "You can only delete your own account"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "User not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -156,13 +508,59 @@
         },
         "responses": {
           "200": {
-            "description": "Customer added or user not found response"
+            "description": "Customer added or user not found response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "added": {
+                    "summary": "Customer added",
+                    "value": {
+                      "message": "Customer added and cashback updated",
+                      "userId": "customer_doc_id"
+                    }
+                  },
+                  "userNotFound": {
+                    "summary": "No matching customer account",
+                    "value": {
+                      "errorCode": 4,
+                      "message": "User not found"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation error"
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "All fields required"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -183,7 +581,10 @@
                 "shopName": "My Store",
                 "ownerName": "Owner Name",
                 "mobile": "9876543210",
+                "category": "Grocery",
                 "address": "Main Road",
+                "latitude": 19.0765,
+                "longitude": 72.8777,
                 "pincode": "110001",
                 "gst": "GST123"
               }
@@ -192,13 +593,60 @@
         },
         "responses": {
           "201": {
-            "description": "Shop created"
+            "description": "Shop created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Shop created successfully",
+                  "shopId": "shop_doc_id",
+                  "data": {
+                    "shopkeeperId": "shopkeeper_doc_id",
+                    "shopName": "My Store",
+                    "ownerName": "Rahul Kumar",
+                    "mobile": "9876543210",
+                    "category": "Grocery",
+                    "address": "Main Road",
+                    "latitude": 19.0765,
+                    "longitude": 72.8777,
+                    "pincode": "110001",
+                    "gst": "GST123",
+                    "createdAt": "2026-11-08T10:00:00.000Z"
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Missing required fields"
+            "description": "Missing required fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Missing required fields"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -222,16 +670,77 @@
         },
         "responses": {
           "200": {
-            "description": "Shops fetched"
+            "description": "Shops fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Shops fetched successfully",
+                  "count": 1,
+                  "shops": [
+                    {
+                      "shopId": "shop_doc_id",
+                      "shopkeeperId": "shopkeeper_doc_id",
+                      "shopName": "My Store",
+                      "ownerName": "Rahul Kumar",
+                      "mobile": "9876543210",
+                      "category": "Grocery",
+                      "address": "Main Road",
+                      "latitude": 19.0765,
+                      "longitude": 72.8777,
+                      "pincode": "110001",
+                      "gst": "GST123",
+                      "shopImageUrl": null
+                    }
+                  ]
+                }
+              }
+            }
           },
           "400": {
-            "description": "shopkeeperId is required"
+            "description": "shopkeeperId is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "shopkeeperId is required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "No shops found"
+            "description": "No shops found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "No shops found for this user"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -246,7 +755,7 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": ["shopkeeperId", "image"],
+                "required": ["shopkeeperId","image"],
                 "properties": {
                   "shopkeeperId": {
                     "type": "string",
@@ -257,25 +766,92 @@
                     "format": "binary"
                   }
                 }
+              },
+              "example": {
+                "shopkeeperId": "shopkeeper_doc_id",
+                "image": "<select a JPG, PNG, WEBP, or GIF file up to 5 MB>"
+              },
+              "encoding": {
+                "image": {
+                  "contentType": "image/jpeg, image/png, image/webp, image/gif"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Shop image uploaded and URL saved"
+            "description": "Shop image uploaded and URL saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Shop image uploaded successfully",
+                  "shopkeeperId": "shopkeeper_doc_id",
+                  "shopImageUrl": "https://firebasestorage.googleapis.com/v0/b/example.appspot.com/o/shops%2Fshopkeeper_doc_id%2Fimage.jpg?alt=media&token=download-token",
+                  "updatedShopCount": 1
+                }
+              }
+            }
           },
           "400": {
-            "description": "Missing fields or unsupported image type"
+            "description": "Missing fields or unsupported image type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "shopkeeperId and image are required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Shopkeeper not found"
+            "description": "Shopkeeper not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Shopkeeper not found"
+                }
+              }
+            }
           },
           "413": {
-            "description": "Image exceeds the 5 MB limit"
+            "description": "Image exceeds the 5 MB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "File too large"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server or Firebase Storage configuration error"
+            "description": "Server or Firebase Storage configuration error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Firebase Storage bucket is not configured. Set FIREBASE_STORAGE_BUCKET."
+                }
+              }
+            }
           }
         }
       }
@@ -303,13 +879,76 @@
         },
         "responses": {
           "200": {
-            "description": "Nearby shops fetched successfully"
+            "description": "Nearby shops fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "found": {
+                    "summary": "Nearby shops found",
+                    "value": {
+                      "message": "Nearby shops fetched successfully",
+                      "count": 1,
+                      "shops": [
+                        {
+                          "shopId": "shop_doc_id",
+                          "shopkeeperId": "shopkeeper_doc_id",
+                          "shopName": "My Store",
+                          "ownerName": "Rahul Kumar",
+                          "category": "Grocery",
+                          "address": "Main Road",
+                          "mobile": "9876543210",
+                          "pincode": "110001",
+                          "gst": "GST123",
+                          "latitude": 19.0765,
+                          "longitude": 72.8777,
+                          "distanceKm": 1.24,
+                          "offers": []
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "summary": "No nearby shops",
+                    "value": {
+                      "message": "No shops found nearby",
+                      "shops": []
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "latitude and longitude are required"
+            "description": "latitude and longitude are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "latitude and longitude are required"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -342,13 +981,62 @@
         },
         "responses": {
           "201": {
-            "description": "Offer created"
+            "description": "Offer created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Offer created successfully",
+                  "offerId": "offer_doc_id",
+                  "offer": {
+                    "offerId": "offer_doc_id",
+                    "shopkeeperId": "shopkeeper_doc_id",
+                    "title": "Weekend Offer",
+                    "description": "10% off on grocery items",
+                    "category": "Grocery",
+                    "discountType": "PERCENT",
+                    "discountValue": 10,
+                    "minimumPurchase": 500,
+                    "validFrom": "2026-11-08T10:00:00.000Z",
+                    "validUntil": "2026-11-15T23:59:59.000Z",
+                    "isActive": true,
+                    "createdAt": "2026-11-08T10:00:00.000Z",
+                    "updatedAt": "2026-11-08T10:00:00.000Z"
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "shopkeeperId and title are required"
+            "description": "shopkeeperId and title are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "shopkeeperId and title are required"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -372,13 +1060,62 @@
         },
         "responses": {
           "200": {
-            "description": "Offers fetched"
+            "description": "Offers fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Offers fetched successfully",
+                  "count": 1,
+                  "offers": [
+                    {
+                      "offerId": "offer_doc_id",
+                      "shopkeeperId": "shopkeeper_doc_id",
+                      "shopName": "My Store",
+                      "title": "Weekend Offer",
+                      "description": "10% off on grocery items",
+                      "category": "Grocery",
+                      "discountType": "PERCENT",
+                      "discountValue": 10,
+                      "minimumPurchase": 500,
+                      "isActive": true,
+                      "createdAt": "2026-11-08T10:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "400": {
-            "description": "shopkeeperId is required"
+            "description": "shopkeeperId is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "shopkeeperId is required"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -389,10 +1126,48 @@
         "summary": "Get all offers across all shopkeepers",
         "responses": {
           "200": {
-            "description": "All offers fetched"
+            "description": "All offers fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "All offers fetched successfully",
+                  "count": 1,
+                  "offers": [
+                    {
+                      "offerId": "offer_doc_id",
+                      "shopkeeperId": "shopkeeper_doc_id",
+                      "shopName": "My Store",
+                      "title": "Weekend Offer",
+                      "description": "10% off on grocery items",
+                      "category": "Grocery",
+                      "discountType": "PERCENT",
+                      "discountValue": 10,
+                      "minimumPurchase": 500,
+                      "isActive": true,
+                      "createdAt": "2026-11-08T10:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -416,13 +1191,80 @@
         },
         "responses": {
           "200": {
-            "description": "Customer list fetched"
+            "description": "Customer list fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "customers": {
+                    "summary": "Linked customer list",
+                    "value": {
+                      "message": "Customer list fetched successfully",
+                      "customers": [
+                        {
+                          "userId": "customer_doc_id",
+                          "name": "Asha Patel",
+                          "email": "asha@example.com",
+                          "mobile": "9876543210",
+                          "totalcashback": 50,
+                          "createdAt": "11/8/2026, 3:30:00 PM",
+                          "cashbackHistory": [
+                            {
+                              "cashbackId": "cashback_doc_id",
+                              "billAmount": 1000,
+                              "cashback": 50,
+                              "issueCashback": true,
+                              "redeemcashback": false,
+                              "redeemStatus": "PENDING",
+                              "date": "11/8/2026, 3:30:00 PM",
+                              "redeemedAt": null
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "summary": "No customers linked",
+                    "value": {
+                      "message": "No customers linked",
+                      "customers": []
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "shopkeeperId required"
+            "description": "shopkeeperId required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "shopkeeperId required"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -450,16 +1292,61 @@
         },
         "responses": {
           "200": {
-            "description": "Cashback updated"
+            "description": "Cashback updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Cashback updated successfully",
+                  "cashbackId": "cashback_doc_id"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation error"
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "mobile and cashbackId are required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Not found"
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Cashback record not found"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -487,16 +1374,62 @@
         },
         "responses": {
           "200": {
-            "description": "Cashback added"
+            "description": "Cashback added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Cashback added successfully",
+                  "cashbackId": "cashback_doc_id",
+                  "userId": "customer_doc_id"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation error"
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "shopkeeperId, mobile, billAmount and cashback are required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Customer not registered"
+            "description": "Customer not registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Customer not registered"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -522,16 +1455,61 @@
         },
         "responses": {
           "200": {
-            "description": "Redeem notification sent"
+            "description": "Redeem notification sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Cashback redeem request notification send successfully",
+                  "cashbackId": "cashback_doc_id"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation error"
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "customerMobile and cashbackId are required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Not found"
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Cashback record not found"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -557,16 +1535,71 @@
         },
         "responses": {
           "200": {
-            "description": "Redeem status updated"
+            "description": "Redeem status updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "approved": {
+                    "summary": "Redemption approved",
+                    "value": {
+                      "message": "Redeem approved successfully"
+                    }
+                  },
+                  "rejected": {
+                    "summary": "Redemption rejected",
+                    "value": {
+                      "message": "Redeem rejected successfully"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "cashbackId and action are required"
+            "description": "cashbackId and action are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "cashbackId and action are required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Cashback not found"
+            "description": "Cashback not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Cashback not found"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -591,16 +1624,93 @@
         },
         "responses": {
           "200": {
-            "description": "Customer cashback details fetched"
+            "description": "Customer cashback details fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "history": {
+                    "summary": "Customer cashback history",
+                    "value": {
+                      "message": "Customer cashback details fetched successfully",
+                      "customerId": "customer_doc_id",
+                      "shops": [
+                        {
+                          "shopkeeperId": "shopkeeper_doc_id",
+                          "shopId": "shop_doc_id",
+                          "shopName": "My Store",
+                          "totalCashback": 50,
+                          "cashbackHistory": [
+                            {
+                              "billAmount": 1000,
+                              "cashback": 50,
+                              "cashbackid": "cashback_doc_id",
+                              "shopName": "My Store",
+                              "date": "11/8/2026, 3:30:00 PM",
+                              "redeemcashback": false,
+                              "issueCashback": true,
+                              "redeemStatus": "PENDING"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "summary": "No cashback history",
+                    "value": {
+                      "message": "No cashback history found",
+                      "shops": []
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "userId or mobile is required"
+            "description": "userId or mobile is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "userId or mobile is required"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Customer not found"
+            "description": "Customer not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Customer not found"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -608,32 +1718,92 @@
     "/getCustomerByMobileNo": {
       "post": {
         "tags": ["Customers"],
-        "summary": "Get customer by mobile number",
+        "summary": "Search customers by full or partial mobile number",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MobileRequest"
+                "$ref": "#/components/schemas/CustomerMobileSearchRequest"
               },
               "example": {
-                "mobile": "9876543210"
+                "mobile": "987"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Customer fetched"
-          },
-          "400": {
-            "description": "Mobile number is required"
-          },
-          "404": {
-            "description": "Customer not found"
+            "description": "Customer fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "found": {
+                    "summary": "Customer search results",
+                    "value": {
+                      "message": "Customers fetched successfully",
+                      "customer": {
+                        "id": "customer_doc_id",
+                        "name": "Asha Patel",
+                        "email": "asha@example.com",
+                        "mobile": "9876543210",
+                        "profile": "customer"
+                      },
+                      "customers": [
+                        {
+                          "id": "customer_doc_id",
+                          "name": "Asha Patel",
+                          "email": "asha@example.com",
+                          "mobile": "9876543210",
+                          "profile": "customer"
+                        }
+                      ]
+                    }
+                  },
+                  "missingMobile": {
+                    "summary": "Mobile is missing",
+                    "value": {
+                      "message": "Mobile number is required"
+                    }
+                  },
+                  "shortSearch": {
+                    "summary": "Search text must be at least 3 digits",
+                    "value": {
+                      "message": "Enter at least 3 digits to search customers",
+                      "customer": null,
+                      "customers": []
+                    }
+                  },
+                  "notFound": {
+                    "summary": "No matching customer",
+                    "value": {
+                      "errorCode": 1,
+                      "message": "Customer not found",
+                      "customer": null,
+                      "customers": []
+                    }
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "message": "Server error"
+                }
+              }
+            }
           }
         }
       }
@@ -657,13 +1827,60 @@
         },
         "responses": {
           "200": {
-            "description": "OTP sent"
+            "description": "OTP sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "sent": {
+                    "summary": "OTP sent by SMS provider",
+                    "value": {
+                      "success": true
+                    }
+                  },
+                  "testBypass": {
+                    "summary": "OTP send bypassed for configured test numbers",
+                    "value": {
+                      "success": true,
+                      "message": "OTP sending bypassed for testing."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Invalid mobile"
+            "description": "Invalid mobile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "error": "Enter valid 10-digit mobile number"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Failed to send OTP"
+            "description": "Failed to send OTP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "error": "Failed to send OTP. Please try again."
+                }
+              }
+            }
           }
         }
       }
@@ -688,13 +1905,61 @@
         },
         "responses": {
           "200": {
-            "description": "Phone verified successfully"
+            "description": "Phone verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "examples": {
+                  "verified": {
+                    "summary": "OTP verified",
+                    "value": {
+                      "success": true,
+                      "message": "Phone verified successfully"
+                    }
+                  },
+                  "testBypass": {
+                    "summary": "Test verification response",
+                    "value": {
+                      "success": true,
+                      "message": "OTP verification bypassed for testing."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Invalid OTP, expired OTP, or verification failed"
+            "description": "Invalid OTP, expired OTP, or verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "error": "Enter valid 6-digit OTP"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "error": "Failed to verify OTP. Please try again."
+                }
+              }
+            }
           }
         }
       }
@@ -719,13 +1984,50 @@
         },
         "responses": {
           "200": {
-            "description": "FCM token saved"
+            "description": "FCM token saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "message": "FCM token saved successfully"
+                }
+              }
+            }
           },
           "400": {
-            "description": "userId and fcmToken are required"
+            "description": "userId and fcmToken are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "message": "userId and fcmToken are required"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "message": "Failed to save FCM token",
+                  "error": "Example error details"
+                }
+              }
+            }
           }
         }
       }
@@ -755,23 +2057,68 @@
         },
         "responses": {
           "200": {
-            "description": "Notification sent"
+            "description": "Notification sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "successCount": 1,
+                  "failureCount": 0
+                }
+              }
+            }
           },
           "400": {
-            "description": "Missing fields or no FCM token found"
+            "description": "Missing fields or no FCM token found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "error": "No FCM token found for user"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": false,
+                  "message": "Failed to send notification",
+                  "error": "Example error details"
+                }
+              }
+            }
           }
         }
       }
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Firebase ID token"
+      }
+    },
     "schemas": {
       "RegisterRequest": {
         "type": "object",
-        "required": ["name", "email", "mobile", "profile"],
+        "required": ["name","email","mobile","profile"],
         "properties": {
           "name": {
             "type": "string"
@@ -811,7 +2158,7 @@
       },
       "VerifyOtpRequest": {
         "type": "object",
-        "required": ["mobile", "otp"],
+        "required": ["mobile","otp"],
         "properties": {
           "mobile": {
             "type": "string",
@@ -834,7 +2181,7 @@
       },
       "CreateShopRequest": {
         "type": "object",
-        "required": ["shopkeeperId", "shopName", "ownerName", "mobile"],
+        "required": ["shopkeeperId","shopName","ownerName","mobile"],
         "properties": {
           "shopkeeperId": {
             "type": "string"
@@ -872,7 +2219,7 @@
       },
       "NearbyShopsRequest": {
         "type": "object",
-        "required": ["latitude", "longitude"],
+        "required": ["latitude","longitude"],
         "properties": {
           "latitude": {
             "type": "number",
@@ -898,7 +2245,7 @@
       },
       "OfferRequest": {
         "type": "object",
-        "required": ["shopkeeperId", "title"],
+        "required": ["shopkeeperId","title"],
         "properties": {
           "shopkeeperId": {
             "type": "string"
@@ -914,7 +2261,7 @@
           },
           "discountType": {
             "type": "string",
-            "enum": ["PERCENT", "FIXED"]
+            "enum": ["PERCENT","FIXED"]
           },
           "discountValue": {
             "type": "number"
@@ -937,7 +2284,7 @@
       },
       "AddCustomerToShopRequest": {
         "type": "object",
-        "required": ["shopkeeperId", "name", "mobile"],
+        "required": ["shopkeeperId","name","mobile"],
         "properties": {
           "shopkeeperId": {
             "type": "string"
@@ -965,7 +2312,7 @@
       },
       "UpdateCashbackRequest": {
         "type": "object",
-        "required": ["mobile", "cashbackId"],
+        "required": ["mobile","cashbackId"],
         "properties": {
           "mobile": {
             "type": "string"
@@ -986,7 +2333,7 @@
       },
       "AddCashbackRequest": {
         "type": "object",
-        "required": ["shopkeeperId", "mobile", "billAmount", "cashback"],
+        "required": ["shopkeeperId","mobile","billAmount","cashback"],
         "properties": {
           "shopkeeperId": {
             "type": "string"
@@ -1007,7 +2354,7 @@
       },
       "RedeemCashbackRequest": {
         "type": "object",
-        "required": ["customerMobile", "cashbackId"],
+        "required": ["customerMobile","cashbackId"],
         "properties": {
           "customerMobile": {
             "type": "string"
@@ -1022,14 +2369,14 @@
       },
       "UpdateRedeemStatusRequest": {
         "type": "object",
-        "required": ["cashbackId", "action"],
+        "required": ["cashbackId","action"],
         "properties": {
           "cashbackId": {
             "type": "string"
           },
           "action": {
             "type": "string",
-            "enum": ["APPROVED", "REJECTED"]
+            "enum": ["APPROVED","REJECTED"]
           },
           "redeemAmount": {
             "type": "number"
@@ -1050,7 +2397,7 @@
       },
       "SaveFcmTokenRequest": {
         "type": "object",
-        "required": ["userId", "fcmToken"],
+        "required": ["userId","fcmToken"],
         "properties": {
           "userId": {
             "type": "string"
@@ -1062,7 +2409,7 @@
       },
       "SendPushNotificationRequest": {
         "type": "object",
-        "required": ["userId", "title", "body"],
+        "required": ["userId","title","body"],
         "properties": {
           "userId": {
             "type": "string"
@@ -1076,6 +2423,17 @@
           "data": {
             "type": "object",
             "additionalProperties": true
+          }
+        }
+      },
+      "CustomerMobileSearchRequest": {
+        "type": "object",
+        "required": ["mobile"],
+        "properties": {
+          "mobile": {
+            "type": "string",
+            "minLength": 3,
+            "description": "Provide at least 3 digits; non-digit characters are ignored."
           }
         }
       }

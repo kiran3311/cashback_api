@@ -2,11 +2,19 @@
 
 ## Base URL and common headers
 
-Local base URL:
+Local development base URL:
 
 ```text
-http://72.62.195.21:5001
+http://localhost:5001
 ```
+
+Firebase production API base URL:
+
+```text
+https://us-central1-my-cashback-app.cloudfunctions.net/api
+```
+
+The direct production IP server is `http://72.62.195.21:5001`. Select the Firebase production API server in Swagger when testing the deployed Firebase Function.
 
 Send this header for every request with a JSON body:
 
@@ -14,7 +22,7 @@ Send this header for every request with a JSON body:
 Content-Type: application/json
 ```
 
-No authentication middleware is currently registered. The documented server URL is `http://72.62.195.21:5001`.
+Most endpoints do not currently use authentication. `POST /deleteAccount` requires a Firebase Authentication ID token.
 
 ## Endpoint index
 
@@ -26,6 +34,7 @@ No authentication middleware is currently registered. The documented server URL 
 | Users | GET | `/getUsers` |
 | Users | POST | `/register` |
 | Users | POST | `/login` |
+| Users | POST | `/deleteAccount` |
 | OTP | POST | `/send-otp` |
 | OTP | POST | `/verify-otp` |
 | Customers | POST | `/getCustCashbackListById` |
@@ -184,13 +193,80 @@ Finds a user by email address or mobile number. Password checking is currently d
 }
 ```
 
+### POST `/deleteAccount`
+
+Requires a Firebase Authentication ID token in the `Authorization: Bearer <idToken>` header. The token must identify the target account by its Firebase UID, linked `authUid`, verified email, or verified phone number.
+
+First call the endpoint with `confirmDeletion: false` (or omit it) to get a reference summary. If records reference the account, review the warning before sending a second request with `confirmDeletion: true`. Confirmation marks the account as pending deletion immediately and schedules permanent removal of the user profile and Firebase Authentication user after 15 days. Shop, offer, cashback, customer-link, and notification history documents are retained.
+
+**Preview request**
+
+```json
+{
+  "userId": "USER_DOCUMENT_ID"
+}
+```
+
+**Preview response — 200**
+
+```json
+{
+  "success": true,
+  "status": "confirmation_required",
+  "warningRequired": true,
+  "requiresConfirmation": true,
+  "message": "This account is referenced by other records. Review the references and confirm deletion to schedule it.",
+  "references": {
+    "shops": 1,
+    "offers": 2,
+    "cashbackAsShopkeeper": 4,
+    "cashbackAsCustomer": 3,
+    "customerLinksAsShopkeeper": 2,
+    "customerLinksAsCustomer": 1,
+    "notificationLogs": 0
+  }
+}
+```
+
+**Confirm request**
+
+```json
+{
+  "userId": "USER_DOCUMENT_ID",
+  "confirmDeletion": true
+}
+```
+
+**Deletion scheduled — 202**
+
+```json
+{
+  "success": true,
+  "status": "pending_deletion",
+  "message": "Account deletion is scheduled. The account will be permanently deleted after 15 days.",
+  "deletionRequestedAt": "2026-11-08T10:00:00.000Z",
+  "scheduledDeletionAt": "2026-11-23T10:00:00.000Z",
+  "references": {
+    "shops": 0,
+    "offers": 0,
+    "cashbackAsShopkeeper": 0,
+    "cashbackAsCustomer": 0,
+    "customerLinksAsShopkeeper": 0,
+    "customerLinksAsCustomer": 0,
+    "notificationLogs": 0
+  }
+}
+```
+
+The scheduled cleanup runs daily, so final removal occurs on or shortly after the 15-day deadline. Firebase Cloud Functions Scheduler must be enabled in the deployment project.
+
 ---
 
 ## OTP endpoints
 
 ### POST `/send-otp`
 
-Sends an OTP to a 10-digit mobile number.
+Sends an OTP to a 10-digit mobile number. For the test numbers `1122334455` and `6677889900`, sending is bypassed and the API returns success without sending an SMS. Verify either test number using OTP `123456`.
 
 **Request body**
 
@@ -205,6 +281,15 @@ Sends an OTP to a 10-digit mobile number.
 ```json
 {
   "success": true
+}
+```
+
+For either configured test number, the response is:
+
+```json
+{
+  "success": true,
+  "message": "OTP sending bypassed for testing."
 }
 ```
 

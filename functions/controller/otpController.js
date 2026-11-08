@@ -1,5 +1,7 @@
 const { sendOTP, verifyOTP } = require("../services/otpService");
 const { logActivity, logError } = require("../services/loggerService");
+const bypassMobiles = new Set(["1122334455", "6677889900"]);
+const bypassOTP = "123456";
 
 exports.sendOTPController = async (req, res) => {
     try {
@@ -10,6 +12,17 @@ exports.sendOTPController = async (req, res) => {
             type: "OTP_SEND_REQUEST",
             mobile
         });
+
+        if (bypassMobiles.has(String(mobile))) {
+            logActivity("OTP send bypassed for testing", {
+                type: "OTP_SEND_BYPASS",
+                mobile
+            });
+            return res.status(200).json({
+                success: true,
+               // message: "OTP sending bypassed for testing."
+            });
+        }
 
         const result = await sendOTP(mobile);
 
@@ -27,7 +40,6 @@ exports.sendOTPController = async (req, res) => {
             mobile: req.body?.mobile,
             body: req.body
         });
-
         return res.status(500).json({
             success: false,
             error: "Failed to send OTP. Please try again."
@@ -38,8 +50,6 @@ exports.sendOTPController = async (req, res) => {
 exports.verifyOTPController = (req, res) => {
     try {
 
-        const bypassMobile = ["1122334455", "6677889900"]; // Add any mobile numbers you want to bypass OTP verification for
-        const bypassOTP = "123456"; // The OTP that
         const { mobile, otp } = req.body;
 
         console.log("[OTP] /verify-otp request:", { mobile });
@@ -48,7 +58,7 @@ exports.verifyOTPController = (req, res) => {
             mobile
         });
 
-        if (bypassMobile.includes(mobile) && otp === bypassOTP) {
+        if (bypassMobiles.has(String(mobile)) && otp === bypassOTP) {
             return res.status(200).json({
                 success: true,
                 message: "OTP verification bypassed for testing."

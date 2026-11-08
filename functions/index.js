@@ -6,6 +6,8 @@ const cors = require("cors");
 const path = require("path");
 const activityLogger = require("./middleware/activityLogger");
 const { logActivity, logError } = require("./services/loggerService");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { purgeExpiredAccounts } = require("./services/accountDeletionService");
 
 const app = express();
 app.use(express.json());
@@ -85,15 +87,26 @@ app.use((err, req, res, next) => {
 });
 
 
-const PORT = 5001;
-app.listen(PORT, () => {
-    logActivity("Server started", {
-        type: "SERVER",
-        port: PORT
+exports.api = functions.https.onRequest(app);
+
+exports.purgeExpiredAccounts = onSchedule("every 24 hours", async () => {
+    const deletedCount = await purgeExpiredAccounts();
+    logActivity("Expired accounts purged", {
+        type: "ACCOUNT_DELETION",
+        deletedCount
     });
-    console.log(`Server is running on port ${PORT}`);
 });
 
+if (require.main === module) {
+    const PORT = 5001;
+    app.listen(PORT, () => {
+        logActivity("Server started", {
+            type: "SERVER",
+            port: PORT
+        });
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
 process.on("unhandledRejection", reason => {
     logError("Unhandled promise rejection", reason instanceof Error ? reason : new Error(String(reason)), {
         type: "UNHANDLED_REJECTION"
@@ -106,8 +119,3 @@ process.on("uncaughtException", error => {
     });
     console.error(error);
 });
-
-
-
-
-// exports.api = functions.https.onRequest(app);
