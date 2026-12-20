@@ -184,6 +184,57 @@ exports.login = async (req, res) => {
     }
 };
 
+exports.getUserByMobileNo = async (req, res) => {
+    try {
+        const mobile = String(req.body?.mobile || "").replace(/\D/g, "");
+
+        if (mobile.length !== 10) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid 10-digit mobile number"
+            });
+        }
+
+        let userSnapshot = await db.collection("users")
+            .where("mobile", "==", mobile)
+            .limit(1)
+            .get();
+
+        if (userSnapshot.empty) {
+            userSnapshot = await db.collection("users")
+                .where("mobile", "==", Number(mobile))
+                .limit(1)
+                .get();
+        }
+
+        if (userSnapshot.empty) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        const userDoc = userSnapshot.docs[0];
+        const userData = userDoc.data();
+
+        return res.status(200).json({
+            success: true,
+            message: "User fetched successfully",
+            user: {
+                userId: userDoc.id,
+                name: userData.name || null,
+                email: userData.email || null,
+                mobile: userData.mobile,
+                profile: userData.profile || null
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        logControllerError("getUserByMobileNo failed", error, req);
+        return res.status(500).json({ message: "Server error" });
+    }
+};
+
 const normalizePhone = value => String(value || "").replace(/\D/g, "");
 
 const tokenOwnsUser = (decodedToken, userId, userData) => {

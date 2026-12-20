@@ -34,6 +34,7 @@ Most endpoints do not currently use authentication. `POST /deleteAccount` requir
 | Users | GET | `/getUsers` |
 | Users | POST | `/register` |
 | Users | POST | `/login` |
+| Users | POST | `/getUserByMobileNo` |
 | Users | POST | `/deleteAccount` |
 | OTP | POST | `/send-otp` |
 | OTP | POST | `/verify-otp` |
@@ -189,6 +190,52 @@ Finds a user by email address or mobile number. Password checking is currently d
 {
   "success": false,
   "errorCode": 1,
+  "message": "User not found"
+}
+```
+
+### POST `/getUserByMobileNo`
+
+Looks up a registered user by mobile number. It returns a public user profile for either a customer or shopkeeper. The mobile number may contain formatting characters (such as spaces or `+`); the API normalizes it and requires exactly 10 digits. The response intentionally excludes account credentials and device tokens.
+
+**Request body**
+
+```json
+{
+  "mobile": "9876543210"
+}
+```
+
+**Success — 200**
+
+```json
+{
+  "success": true,
+  "message": "User fetched successfully",
+  "user": {
+    "userId": "USER_DOCUMENT_ID",
+    "name": "Rahul Kumar",
+    "email": "rahul@example.com",
+    "mobile": "9876543210",
+    "profile": "shopkeeper"
+  }
+}
+```
+
+**Invalid mobile — 400**
+
+```json
+{
+  "success": false,
+  "message": "Enter a valid 10-digit mobile number"
+}
+```
+
+**User not found — 404**
+
+```json
+{
+  "success": false,
   "message": "User not found"
 }
 ```
