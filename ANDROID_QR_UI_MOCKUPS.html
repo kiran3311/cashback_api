@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Cashback – Android screen mockups</title><style>
+:root{--g900:#0B4F2A;--g800:#0F6B32;--g100:#EEF6E9;--g200:#C9E3BF;--g150:#DCEFD3;--bg:#F3F3F3;--tx:#1C1C1C;--mut:#8A8A8A;--red:#C62828}
+*{box-sizing:border-box}
+body{margin:0;background:#E4E8E5;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:var(--tx)}
+.page{max-width:1680px;margin:0 auto;padding:32px 40px 60px}
+h1{margin:0 0 6px;font-size:28px;color:var(--g900)}
+.intro{color:#444;margin:0 0 22px;font-size:15px;max-width:1100px;line-height:1.5}
+.groupt{font-size:22px;color:var(--g900);margin:40px 0 18px;border-bottom:2px solid var(--g200);padding-bottom:8px}
+.grid{display:flex;flex-wrap:wrap;gap:44px 32px}
+.item{width:376px}
+.phone{width:376px;height:776px;border-radius:36px;background:#151515;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.screen{width:360px;height:760px;border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative;font-size:13px}
+.ic{width:20px;height:20px;fill:currentColor;flex:none}
+.ic.sm{width:17px;height:17px}.ic.xs{width:13px;height:13px;vertical-align:-2px}.ic.g{color:var(--g800)}.ic.huge{width:54px;height:54px}
+.hdr{background:var(--g900);color:#fff;height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;flex:none}
+.hdr h2{font-size:17px;margin:0;font-weight:700}
+.hdr .right{margin-left:auto;display:flex}
+.back{width:32px;height:32px;border-radius:9px;background:#3C8A57;display:grid;place-items:center}
+.logo{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8BCB6E,#2E7D32);border:2px solid #fff;display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff;flex:none}
+.content{flex:1;overflow:hidden;padding:14px}
+.content.center{display:flex;flex-direction:column;align-items:center;padding-top:30px}
+.content.center .card,.content.center .btn{width:100%}
+.content.center .btn{flex:none}
+.nav{height:64px;background:#fff;display:flex;flex:none;box-shadow:0 -1px 0 #E6E6E6}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#8A8A8A}
+.nav .on{color:var(--g900);font-weight:700}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:12px;position:relative}
+.row{display:flex;align-items:center;gap:10px}.row.gap{gap:12px}
+.grow{flex:1;min-width:0}
+.sub{color:var(--mut);font-size:12px;margin-top:2px}
+.center{text-align:center}.mt{margin-top:12px}.mt4{margin-top:6px}
+.ch{color:var(--g900);font-weight:700;display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px}
+.sumrow{display:flex;gap:12px}
+.sum{flex:1;background:var(--g800);border-radius:14px;padding:12px;color:#fff}
+.sum .sl{font-size:9.5px;letter-spacing:.8px;opacity:.9;display:flex;gap:5px;align-items:center}
+.sum .sv{font-size:22px;font-weight:800;margin:6px 0 2px}.sum .ss{font-size:9.5px;opacity:.85}
+.sect{font-size:11px;letter-spacing:1.2px;color:#9A9A9A;font-weight:700;margin:16px 4px 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:var(--g100);border:1px solid var(--g200);border-radius:14px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:600;position:relative}
+.circ{width:36px;height:36px;border-radius:50%;background:var(--g150);display:grid;place-items:center;color:var(--g900);flex:none}
+.circ.amber{background:#FFF4DC;color:#8A5300}
+.badge{position:absolute;top:8px;right:10px;background:#D32F2F;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 7px}
+.new{position:absolute;top:-8px;left:-6px;background:#FFD54F;color:#5D4300;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;transform:rotate(-6deg);box-shadow:0 1px 3px rgba(0,0,0,.2);z-index:2;letter-spacing:.5px}
+.new.static{position:static;display:inline-block;transform:none;margin-right:6px}
+.banner{border-left:4px solid #F2B33D}
+.pill{background:var(--g900);color:#fff;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:2px}
+.btn{height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:14px;flex:1}
+.btn.sm{height:38px;font-size:13px;padding:0 14px;flex:none}
+.btn.pri{background:var(--g800);color:#fff}
+.btn.out{border:1.5px solid var(--g800);color:var(--g800);background:#fff}
+.btn.danger{background:var(--red);color:#fff}
+.btn.danger-out{border:1.5px solid var(--red);color:var(--red);background:#fff}
+.two{display:flex;gap:12px;margin-top:4px}
+.input{border:1.5px solid #9E9E9E;border-radius:10px;height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#9E9E9E;font-size:14px;background:#fff}
+.input.filled{color:var(--tx)}
+.input.big{height:56px;font-size:22px;font-weight:800}
+.input.focus{border:2px solid var(--g800)}
+.input.select{margin-bottom:12px}.caret{color:#666}
+.rs{color:var(--g800);margin-right:2px}
+.mono{letter-spacing:2px;font-weight:700}
+.label{font-size:12px;color:#555;font-weight:600;margin:12px 2px 6px}
+.label:first-child{margin-top:0}
+.helper{font-size:11.5px;color:#777;margin:6px 2px 0}
+.count{font-size:11px;color:#999}
+.switch{width:46px;height:26px;border-radius:13px;background:var(--g800);position:relative;flex:none}
+.switch::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.switch.off{background:#BDBDBD}.switch.off::after{right:auto;left:3px}
+.qrcard{text-align:center;padding:14px 14px 12px}
+.shopname{font-size:16px;font-weight:800}
+.qrwrap{position:relative;display:flex;justify-content:center;margin:10px 0 6px}
+.qr{background:#fff;padding:6px;border-radius:8px}
+.qr svg{width:100%;height:100%;display:block}
+.qr.dim{opacity:.25}
+.qr.faint{opacity:.9;padding:10px}
+.pausedtag{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#8A5300;color:#fff;font-weight:800;font-size:12px;padding:5px 12px;border-radius:14px;letter-spacing:1px}
+.codelabel{font-size:10px;letter-spacing:1.2px;color:#999;font-weight:700}
+.code{font-size:21px;font-weight:800;letter-spacing:2px;color:var(--g900);display:flex;align-items:center;justify-content:center;gap:8px}
+.regen{display:flex;flex-direction:column;align-items:center;color:var(--red);font-weight:700;margin-top:12px;font-size:13px}
+.regen .ic{display:none}
+.regen span{color:#999;font-weight:400;font-size:11px;margin-top:2px}
+.pausebanner{background:#FFF4DC;color:#8A5300;border-radius:12px;padding:10px 12px;display:flex;gap:10px;font-size:12px;margin-bottom:12px;line-height:1.35}
+.filters{display:flex;gap:7px;margin-bottom:12px}
+.f{padding:7px 11px;border-radius:20px;border:1px solid #CFCFCF;font-size:12px;background:#fff;white-space:nowrap}
+.f.on{background:var(--g900);color:#fff;border-color:var(--g900);font-weight:700}
+.req .av{width:38px;height:38px;border-radius:50%;background:var(--g150);color:var(--g900);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.time{font-size:11px;color:#999;align-self:flex-start}
+.billrow{display:flex;gap:28px;margin:12px 0 6px;padding:10px 12px;background:#F7FAF6;border-radius:10px}
+.billrow div{display:flex;flex-direction:column;gap:2px}
+.amt{font-size:18px;color:var(--g900)}
+.note{font-size:12px;color:#555;font-style:italic;margin:4px 2px}
+.warnbox{background:#FFF4DC;color:#8A5300;font-size:11.5px;border-radius:8px;padding:7px 9px;display:flex;gap:6px;align-items:center;margin:6px 0}
+.acts{display:flex;gap:10px;margin-top:10px}.acts .btn{flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.chip.pending{background:#FFF4DC;color:#8A5300}.chip.ok{background:#E3F3E0;color:#1B6B30}.chip.rej{background:#FDE7E7;color:#B71C1C}.chip.exp{background:#ECECEC;color:#666}
+.creq .sq{width:38px;height:38px;border-radius:10px;background:var(--g100);color:var(--g800);display:grid;place-items:center;flex:none}
+.kv{margin:10px 0 4px;font-size:13px}
+.msg{font-size:12px;color:#777}.msg.good{color:#1B6B30;font-weight:700}.msg.bad{color:#B71C1C}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px 22px;z-index:6}
+.handle{width:40px;height:4px;border-radius:2px;background:#D0D0D0;margin:0 auto 12px}
+.sheet h4,.dialog h4{margin:0 0 4px;font-size:17px}
+.sheet .label{margin-top:16px}
+.quick{display:flex;gap:8px;margin-top:10px}
+.quick span{border:1px solid var(--g200);background:var(--g100);color:var(--g900);border-radius:16px;padding:6px 10px;font-size:12px;font-weight:600}
+.sheet .helper{margin-bottom:16px}
+.dialog{position:absolute;left:26px;right:26px;top:50%;transform:translateY(-50%);background:#fff;border-radius:20px;padding:22px;z-index:6;text-align:center}
+.dialog p{color:#555;margin:8px 0;line-height:1.4}
+.dicon{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px}
+.dicon .ic{width:26px;height:26px}
+.dicon.red{background:#FDE7E7;color:var(--red)}.dicon.amber{background:#FFF4DC;color:#8A5300}.dicon.green{background:var(--g150);color:var(--g800)}.dicon.grey{background:#ECECEC;color:#666}
+.dacts{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:16px}
+.tbtn{color:var(--g800);font-weight:700}
+.hero{background:var(--g800);border-radius:16px;padding:16px;color:#fff;position:relative;overflow:visible;margin-bottom:4px}
+.hsmall{font-size:11px;opacity:.85;letter-spacing:.5px}
+.htext{font-size:16px;font-weight:700;margin:6px 0 12px;max-width:210px;line-height:1.3}
+.hbtn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--g900);font-weight:800;border-radius:10px;padding:9px 14px}
+.hbg{position:absolute;right:14px;top:18px;opacity:.18}.hbg .ic{width:96px;height:96px}
+.placeholder{border:2px dashed #C9C9C9;border-radius:14px;padding:18px;text-align:center;color:#999;font-size:12px}
+.screen.dark{background:#0E0E0E}
+.camtop{display:flex;align-items:center;justify-content:space-between;padding:18px;color:#fff;font-weight:700;font-size:16px}
+.cbtn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
+.cam{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#3a3a3a,#0e0e0e 70%)}
+.frame{position:relative;width:240px;height:240px;display:grid;place-items:center}
+.frame i{position:absolute;width:42px;height:42px;border-color:#6FDC8C;border-style:solid;border-width:0}
+.frame .c1{top:0;left:0;border-top-width:5px;border-left-width:5px;border-top-left-radius:14px}
+.frame .c2{top:0;right:0;border-top-width:5px;border-right-width:5px;border-top-right-radius:14px}
+.frame .c3{bottom:0;left:0;border-bottom-width:5px;border-left-width:5px;border-bottom-left-radius:14px}
+.frame .c4{bottom:0;right:0;border-bottom-width:5px;border-right-width:5px;border-bottom-right-radius:14px}
+.frame .line{position:absolute;left:14px;right:14px;top:46%;height:3px;background:#6FDC8C;box-shadow:0 0 12px #6FDC8C;border-radius:2px}
+.camtext{color:#fff;margin-top:24px;font-size:14px;text-align:center;width:230px}
+.campanel{background:#fff;border-radius:22px 22px 0 0;padding:16px 18px 22px;display:flex;flex-direction:column;gap:10px}
+.campanel .btn{flex:none}
+.sqi{width:30px;height:30px;border-radius:8px;background:#E3F0F2;display:grid;place-items:center}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;color:#333;margin-top:46px;gap:6px}
+.empty span{color:#888;font-size:12px;width:220px}
+.shopimg{width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,#2E7D32,#81C784);color:#fff;display:grid;place-items:center;flex:none}
+.shopimg .ic{width:30px;height:30px}
+b.big{font-size:15px}
+.locbox{background:var(--g100);border:1px solid var(--g200);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:12px;color:#355}
+.okcirc{width:96px;height:96px;border-radius:50%;background:var(--g150);display:grid;place-items:center}
+.okcirc div{width:62px;height:62px;border-radius:50%;background:var(--g800);color:#fff;display:grid;place-items:center}
+.okcirc .ic{width:36px;height:36px}
+.oktitle{font-size:21px;font-weight:800;margin:16px 0 4px;color:var(--g900)}
+.summarytbl{margin-top:20px;padding:6px 14px}
+.summarytbl div{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #F0F0F0}
+.summarytbl div:last-child{border:0}
+.summarytbl span{color:#888}
+.screen.lockbg{background:linear-gradient(160deg,#0B4F2A,#062716 60%,#111)}
+.lock{padding:40px 14px;color:#fff}
+.ltime{font-size:64px;font-weight:300;text-align:center}
+.ldate{text-align:center;opacity:.85;margin-bottom:34px}
+.notif{background:rgba(255,255,255,.95);color:var(--tx);border-radius:18px;padding:12px 14px;margin-bottom:10px;font-size:12.5px;line-height:1.4}
+.nhead{display:flex;align-items:center;gap:6px;font-size:11px;color:#777;margin-bottom:4px}
+.napp{width:18px;height:18px;border-radius:50%;background:var(--g800);color:#fff;display:grid;place-items:center}
+.nwho{margin-left:auto;background:#EEF6E9;color:var(--g900);border-radius:8px;padding:1px 6px;font-weight:700}
+.poster{width:376px;height:532px;background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column}
+.pband{background:var(--g900);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 18px;font-weight:800;font-size:16px}
+.pbody{flex:1;display:flex;flex-direction:column;align-items:center;padding:14px 18px}
+.ptitle{font-size:26px;font-weight:900;color:var(--g900)}
+.psub{color:#777;font-size:13px}
+.pshop{font-size:18px;font-weight:800;margin:2px 0 8px}
+.poster .qr{border:3px solid var(--g800);border-radius:12px}
+.pcode{margin-top:10px;font-size:16px;letter-spacing:1px}
+.psteps{display:flex;gap:8px;margin-top:14px;font-size:11px;color:#444}
+.psteps span{background:var(--g100);border-radius:8px;padding:6px 7px}
+.pfoot{margin-top:auto;font-size:11px;color:#888;text-align:center}
+.cap h3{margin:16px 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.cap .code{background:var(--g900);color:#fff;font-size:12px;border-radius:6px;padding:2px 7px}
+.cap p{margin:4px 0;font-size:13px;color:#333}
+.cap .api{font-family:Consolas,monospace;font-size:12px;background:#fff;border:1px solid #CFD8D0;border-radius:6px;padding:1px 6px;display:inline-block;margin:2px 0}
+.cap ul{padding-left:18px;margin:8px 0 0;font-size:13px;color:#333;line-height:1.45}
+.cap code,.panel code{font-family:Consolas,monospace;font-size:12px;background:#fff;padding:0 3px;border-radius:3px}
+.panel{background:#fff;border-radius:16px;padding:22px 26px;margin-top:28px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.panel h2{margin:0 0 8px;color:var(--g900);font-size:20px}
+.panel code{background:#F1F4F1}
+.muted{color:#666;font-size:13.5px}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:13px;color:#888}
+.flow b{width:150px;color:var(--tx)}
+.flow span{background:var(--g100);border:1px solid var(--g200);color:var(--g900);border-radius:8px;padding:5px 10px;font-weight:600}
+.flow em{font-style:normal;font-size:12px}
+.states{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:14px}
+.state{border:1px solid #E5E5E5;border-radius:14px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:13px}
+.state p{color:#555;margin:6px 0 12px;line-height:1.4;flex:1}
+.sacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.inl{color:var(--red);font-size:12px;font-weight:600}
+.where{margin-top:12px;font-family:Consolas,monospace;font-size:11px;color:#888}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0 18px}
+.sw{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.sw span{height:44px;border-radius:10px;border:1px solid #DDD;margin-bottom:4px}
+.sw small{color:#777}
+.spec{border-collapse:collapse;font-size:13px;width:100%;max-width:900px}
+.spec th,.spec td{border:1px solid #E3E3E3;padding:7px 10px;text-align:left}
+.spec th{background:#F5F8F5}
+</style></head>
+<body><svg width="0" height="0" style="position:absolute"><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></symbol><symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol><symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4zM19 19h2v2h-2zM13 13h2v2h-2zM15 15h2v2h-2zM13 17h2v2h-2zM15 19h2v2h-2zM17 17h2v2h-2zM17 13h2v2h-2zM19 15h2v2h-2z"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M9.5 6.5v3h-3v-3h3M11 5H5v6h6V5zm-1.5 9.5v3h-3v-3h3M11 13H5v6h6v-6zm6.5-6.5v3h-3v-3h3M19 5h-6v6h6V5zm-6 8h1.5v1.5H13V13zm1.5 1.5H16V16h-1.5v-1.5zM16 13h1.5v1.5H16V13zm-3 3h1.5v1.5H13V16zm1.5 1.5H16V19h-1.5v-1.5zM16 16h1.5v1.5H16V16zm1.5-1.5H19V16h-1.5v-1.5zm0 3H19V19h-1.5v-1.5zM22 7h-2V4h-3V2h5v5zm0 15v-5h-2v3h-3v2h5zM2 22h5v-2H4v-3H2v5zM2 2v5h2V4h3V2H2z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol><symbol id="i-flash" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M23.64 7c-.45-.34-4.93-4-11.64-4C5.28 3 .81 6.66.36 7L12 21.5 23.64 7z"/></symbol></svg><div class="page">
+<h1>QR Cashback – Android screen mockups</h1>
+<p class="intro">Layouts for the shop QR and cashback request feature, styled like the current app (dark green header, light green tiles, white rounded cards, Home / Transactions / Profile bar).
+Each screen lists when it opens, which API it calls, and what to watch for. API details are in <b>ANDROID_QR_CASHBACK_GUIDE.md</b>.
+Names, numbers and shops are sample data.</p>
+<div class="panel">
+  <h2>Screen flow</h2>
+  <div class="flow"><b>Shopkeeper setup</b><span>S1 Home</span>→<span>S2 My Shop QR</span>→<span>S5 Print poster</span>→<span>Paste in shop</span></div>
+  <div class="flow"><b>Customer</b><span>C1 Home</span>→<span>C2 Scan QR</span><em>or</em><span>C3 Enter code</span>→<span>C4 Send request</span>→<span>C5 Sent</span>→<span>C6 My Requests</span></div>
+  <div class="flow"><b>Shopkeeper daily</b><span>N1 Push</span>→<span>S6 Inbox</span>→<span>S7 Approve</span><em>or</em><span>S8 Reject</span>→<span>N1 Push to customer</span></div>
+  <p class="muted"><span class="new static">NEW</span> marks an element added to an existing screen. Everything else on existing screens stays the same.</p>
+</div><div class="groupt">Shopkeeper screens</div><div class="grid">
+<div class="item">
+  <div class="phone"><div class="screen ">
+<div class="hdr"><div class="logo">logo</div><h2>Hi,demo_shopkeeper</h2></div>
+<div class="content">
+  <div class="card">
+    <div class="ch"><svg class="ic g"><use href="#i-chart"/></svg> Today's Summary</div>
+    <div class="sumrow">
+      <div class="sum"><div class="sl"><svg class="ic xs"><use href="#i-info"/></svg> CASHBACK ISSUED</div><div class="sv">₹ 1</div><div class="ss">↑ vs yesterday</div></div>
+      <div class="sum"><div class="sl">BILLS TODAY</div><div class="sv">0</div><div class="ss">transactions</div></div>
+    </div>
+  </div>
+  <div class="card row banner"><span class="new">NEW</span><div class="circ amber"><svg class="ic "><use href="#i-inbox"/></svg></div><div class="grow"><b>3 new cashback requests</b><div class="sub">Customers are waiting for you</div></div><span class="pill">Review <svg class="ic xs"><use href="#i-chevron"/></svg></span></div>
+  <div class="sect">MANAGE</div>
+  <div class="tiles">
+    <div class="tile"><div class="circ"><svg class="ic "><use href="#i-add"/></svg></div>Add Customer</div>
+    <div class="tile"><div class="circ"><svg class="ic "><use href="#i-group"/></svg></div>View Customers</div>
+    <div class="tile"><span class="new">NEW</span><div class="circ"><svg class="ic "><use href="#i-qr"/></svg></div>My Shop QR</div>
+    <div class="tile"><span class="new">NEW</span><span class="badge">3</span><div class="circ"><svg class="ic "><use href="#i-inbox"/></svg></div>Cashback Requests</div>
+  </div>
+</div>
+<div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">S1</span>Shopkeeper Home (updated)</h3>
+<p><b>Opens from:</b> App start / Home tab</p>
+<p><b>API:</b> <span class="api">getCashbackRequests (status PENDING) → count</span></p>
+<ul><li>Summary card and the first two tiles stay <b>exactly as they are today</b>.</li><li><b>New:</b> two tiles, <i>My Shop QR</i> and <i>Cashback Requests</i> (red badge = pending count).</li><li><b>New:</b> yellow banner shows only when pending count &gt; 0. Tap → S6.</li><li>Refresh the count in onResume and when a CASHBACK_REQUEST push arrives.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>My Shop QR</h2></div>
+<div class="content">
+  
+  <div class="input filled select"><svg class="ic g"><use href="#i-store"/></svg><span class="grow">Fresh Mart – MG Road</span><span class="caret">▾</span></div>
+  <div class="card qrcard">
+    <div class="shopname">Fresh Mart</div>
+    <div class="sub center">Scan to send your bill for cashback</div>
+    <div class="qrwrap"><div class="qr " style="width:170px;height:170px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#111111" d="M0 0.5h7m1 0h2m1 0h2m1 0h1m1 0h1m3 0h7m4 0h1m2 0h7M0 1.5h1m5 0h1m1 0h3m4 0h2m2 0h1m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h5m4 0h1m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m4 0h4m11 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m6 0h2m1 0h2m1 0h1m1 0h1m3 0h1m5 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h2m1 0h4m3 0h5m2 0h1M2 8.5h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m1 0h4m1 0h2m3 0h1m3 0h3m2 0h3M0 9.5h1m1 0h4m3 0h7m2 0h1m2 0h2m1 0h1m1 0h1m4 0h6m3 0h1M1 10.5h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h2m1 0h6m1 0h4m1 0h1m3 0h4M0 11.5h1m1 0h3m2 0h3m3 0h2m1 0h3m5 0h2m2 0h1m1 0h2m3 0h3m1 0h1M1 12.5h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1M0 13.5h1m2 0h2m4 0h3m2 0h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1M0 14.5h2m3 0h2m8 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h1m3 0h1M0 15.5h2m1 0h1m1 0h1m1 0h3m1 0h5m3 0h1m2 0h2m1 0h1m1 0h1m4 0h4m1 0h1m1 0h2M1 16.5h4m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m2 0h4m2 0h1m1 0h1m8 0h2M0 17.5h1m2 0h1m3 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h2m2 0h1m2 0h3m1 0h4m2 0h2M1 18.5h1m3 0h3m4 0h3m1 0h1m3 0h2m5 0h1m2 0h1m1 0h2m2 0h2M5 19.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1M0 20.5h2m4 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h5m1 0h3m1 0h2m7 0h2M0 21.5h1m7 0h2m1 0h5m1 0h1m5 0h2m1 0h1m4 0h7m1 0h2M0 22.5h2m1 0h7m1 0h1m2 0h2m2 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h2m2 0h3M0 23.5h3m4 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h1M2 24.5h2m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h3m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2M0 26.5h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h3M1 27.5h1m9 0h1m1 0h2m2 0h2m2 0h1m3 0h1m5 0h1m3 0h1m1 0h1m1 0h2M2 28.5h3m1 0h1m1 0h1m2 0h4m2 0h3m3 0h1m2 0h1m2 0h2m1 0h1m4 0h3M0 29.5h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h5M0 30.5h1m1 0h2m2 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m1 0h1m3 0h1m1 0h2m2 0h3M0 31.5h1m1 0h1m1 0h2m2 0h2m4 0h1m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m4 0h2M0 32.5h1m1 0h1m2 0h3m1 0h2m2 0h1m3 0h2m3 0h3m4 0h2m1 0h7M8 33.5h1m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h1m3 0h1m3 0h2m2 0h1M0 34.5h7m3 0h1m4 0h2m2 0h1m1 0h4m2 0h1m2 0h3m1 0h1m1 0h1M0 35.5h1m5 0h1m7 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h3m3 0h1m3 0h1M0 36.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1M0 37.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m5 0h5m3 0h1m1 0h1m9 0h1M0 38.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m3 0h3m1 0h1m1 0h5m1 0h2M0 39.5h1m5 0h1m3 0h1m5 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m3 0h1M0 40.5h7m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h5m2 0h2m1 0h3"/></svg>
+</div></div>
+    <div class="codelabel">SHOP CODE</div>
+    <div class="code">TKK-7F3K9P <svg class="ic sm g"><use href="#i-copy"/></svg></div>
+  </div>
+  <div class="card row">
+    <div class="grow"><b>Accept cashback requests</b><div class="sub">Customers can scan and send bills</div></div>
+    <div class="switch "></div>
+  </div>
+  <div class="two"><div class="btn pri"><svg class="ic sm"><use href="#i-print"/></svg> Print poster</div><div class="btn out"><svg class="ic sm"><use href="#i-share"/></svg> Share</div></div>
+  <div class="regen"><svg class="ic sm"><use href="#i-refresh"/></svg> Regenerate QR<span>Only if the printed QR is damaged or misused</span></div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">S2</span>My Shop QR</h3>
+<p><b>Opens from:</b> S1 → “My Shop QR” tile</p>
+<p><b>API:</b> <span class="api">generateShopQr (regenerate=false)</span> <span class="api">setShopQrStatus</span></p>
+<ul><li>Shop dropdown only if the shopkeeper has more than one shop (from getShopsByUserId).</li><li>First open creates the QR automatically. Show a loading skeleton while it loads.</li><li>QR picture = <code>qrImage</code> from the API. Shop code is shown big so customers can type it.</li><li>Switch → setShopQrStatus (qrActive true/false). Copy icon copies the shop code.</li><li><i>Print poster</i> → S5. <i>Share</i> → Android share sheet with the poster image.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>My Shop QR</h2></div>
+<div class="content">
+  <div class="pausebanner"><svg class="ic sm"><use href="#i-pause"/></svg><div><b>Requests paused</b><br>Customers who scan your QR will see “Shop is not accepting requests right now”.</div></div>
+  
+  <div class="card qrcard">
+    <div class="shopname">Fresh Mart</div>
+    <div class="sub center">Scan to send your bill for cashback</div>
+    <div class="qrwrap"><div class="qr dim" style="width:170px;height:170px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#111111" d="M0 0.5h7m1 0h2m1 0h2m1 0h1m1 0h1m3 0h7m4 0h1m2 0h7M0 1.5h1m5 0h1m1 0h3m4 0h2m2 0h1m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h5m4 0h1m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m4 0h4m11 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m6 0h2m1 0h2m1 0h1m1 0h1m3 0h1m5 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h2m1 0h4m3 0h5m2 0h1M2 8.5h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m1 0h4m1 0h2m3 0h1m3 0h3m2 0h3M0 9.5h1m1 0h4m3 0h7m2 0h1m2 0h2m1 0h1m1 0h1m4 0h6m3 0h1M1 10.5h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h2m1 0h6m1 0h4m1 0h1m3 0h4M0 11.5h1m1 0h3m2 0h3m3 0h2m1 0h3m5 0h2m2 0h1m1 0h2m3 0h3m1 0h1M1 12.5h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1M0 13.5h1m2 0h2m4 0h3m2 0h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1M0 14.5h2m3 0h2m8 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h1m3 0h1M0 15.5h2m1 0h1m1 0h1m1 0h3m1 0h5m3 0h1m2 0h2m1 0h1m1 0h1m4 0h4m1 0h1m1 0h2M1 16.5h4m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m2 0h4m2 0h1m1 0h1m8 0h2M0 17.5h1m2 0h1m3 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h2m2 0h1m2 0h3m1 0h4m2 0h2M1 18.5h1m3 0h3m4 0h3m1 0h1m3 0h2m5 0h1m2 0h1m1 0h2m2 0h2M5 19.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1M0 20.5h2m4 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h5m1 0h3m1 0h2m7 0h2M0 21.5h1m7 0h2m1 0h5m1 0h1m5 0h2m1 0h1m4 0h7m1 0h2M0 22.5h2m1 0h7m1 0h1m2 0h2m2 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h2m2 0h3M0 23.5h3m4 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h1M2 24.5h2m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h3m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2M0 26.5h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h3M1 27.5h1m9 0h1m1 0h2m2 0h2m2 0h1m3 0h1m5 0h1m3 0h1m1 0h1m1 0h2M2 28.5h3m1 0h1m1 0h1m2 0h4m2 0h3m3 0h1m2 0h1m2 0h2m1 0h1m4 0h3M0 29.5h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h5M0 30.5h1m1 0h2m2 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m1 0h1m3 0h1m1 0h2m2 0h3M0 31.5h1m1 0h1m1 0h2m2 0h2m4 0h1m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m4 0h2M0 32.5h1m1 0h1m2 0h3m1 0h2m2 0h1m3 0h2m3 0h3m4 0h2m1 0h7M8 33.5h1m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h1m3 0h1m3 0h2m2 0h1M0 34.5h7m3 0h1m4 0h2m2 0h1m1 0h4m2 0h1m2 0h3m1 0h1m1 0h1M0 35.5h1m5 0h1m7 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h3m3 0h1m3 0h1M0 36.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1M0 37.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m5 0h5m3 0h1m1 0h1m9 0h1M0 38.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m3 0h3m1 0h1m1 0h5m1 0h2M0 39.5h1m5 0h1m3 0h1m5 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m3 0h1M0 40.5h7m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h5m2 0h2m1 0h3"/></svg>
+</div><span class="pausedtag">PAUSED</span></div>
+    <div class="codelabel">SHOP CODE</div>
+    <div class="code">TKK-7F3K9P <svg class="ic sm g"><use href="#i-copy"/></svg></div>
+  </div>
+  <div class="card row">
+    <div class="grow"><b>Accept cashback requests</b><div class="sub">Turned off: customers can't send bills</div></div>
+    <div class="switch off"></div>
+  </div>
+  <div class="two"><div class="btn pri"><svg class="ic sm"><use href="#i-print"/></svg> Print poster</div><div class="btn out"><svg class="ic sm"><use href="#i-share"/></svg> Share</div></div>
+  <div class="regen"><svg class="ic sm"><use href="#i-refresh"/></svg> Regenerate QR<span>Only if the printed QR is damaged or misused</span></div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">S3</span>My Shop QR – requests paused</h3>
+<p><b>Opens from:</b> S2 → switch turned off</p>
+<p><b>API:</b> <span class="api">setShopQrStatus (qrActive=false)</span></p>
+<ul><li>Same screen as S2 in the paused state: QR faded with a PAUSED tag, amber banner on top.</li><li>The printed QR and shop code stay the same; they just stop accepting requests.</li><li>Turn the switch on again to resume. Nothing needs to be reprinted.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>My Shop QR</h2></div>
+<div class="content">
+  
+  <div class="input filled select"><svg class="ic g"><use href="#i-store"/></svg><span class="grow">Fresh Mart – MG Road</span><span class="caret">▾</span></div>
+  <div class="card qrcard">
+    <div class="shopname">Fresh Mart</div>
+    <div class="sub center">Scan to send your bill for cashback</div>
+    <div class="qrwrap"><div class="qr " style="width:170px;height:170px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#111111" d="M0 0.5h7m1 0h2m1 0h2m1 0h1m1 0h1m3 0h7m4 0h1m2 0h7M0 1.5h1m5 0h1m1 0h3m4 0h2m2 0h1m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h5m4 0h1m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m4 0h4m11 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m6 0h2m1 0h2m1 0h1m1 0h1m3 0h1m5 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h2m1 0h4m3 0h5m2 0h1M2 8.5h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m1 0h4m1 0h2m3 0h1m3 0h3m2 0h3M0 9.5h1m1 0h4m3 0h7m2 0h1m2 0h2m1 0h1m1 0h1m4 0h6m3 0h1M1 10.5h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h2m1 0h6m1 0h4m1 0h1m3 0h4M0 11.5h1m1 0h3m2 0h3m3 0h2m1 0h3m5 0h2m2 0h1m1 0h2m3 0h3m1 0h1M1 12.5h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1M0 13.5h1m2 0h2m4 0h3m2 0h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1M0 14.5h2m3 0h2m8 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h1m3 0h1M0 15.5h2m1 0h1m1 0h1m1 0h3m1 0h5m3 0h1m2 0h2m1 0h1m1 0h1m4 0h4m1 0h1m1 0h2M1 16.5h4m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m2 0h4m2 0h1m1 0h1m8 0h2M0 17.5h1m2 0h1m3 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h2m2 0h1m2 0h3m1 0h4m2 0h2M1 18.5h1m3 0h3m4 0h3m1 0h1m3 0h2m5 0h1m2 0h1m1 0h2m2 0h2M5 19.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1M0 20.5h2m4 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h5m1 0h3m1 0h2m7 0h2M0 21.5h1m7 0h2m1 0h5m1 0h1m5 0h2m1 0h1m4 0h7m1 0h2M0 22.5h2m1 0h7m1 0h1m2 0h2m2 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h2m2 0h3M0 23.5h3m4 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h1M2 24.5h2m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h3m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2M0 26.5h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h3M1 27.5h1m9 0h1m1 0h2m2 0h2m2 0h1m3 0h1m5 0h1m3 0h1m1 0h1m1 0h2M2 28.5h3m1 0h1m1 0h1m2 0h4m2 0h3m3 0h1m2 0h1m2 0h2m1 0h1m4 0h3M0 29.5h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h5M0 30.5h1m1 0h2m2 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m1 0h1m3 0h1m1 0h2m2 0h3M0 31.5h1m1 0h1m1 0h2m2 0h2m4 0h1m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m4 0h2M0 32.5h1m1 0h1m2 0h3m1 0h2m2 0h1m3 0h2m3 0h3m4 0h2m1 0h7M8 33.5h1m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h1m3 0h1m3 0h2m2 0h1M0 34.5h7m3 0h1m4 0h2m2 0h1m1 0h4m2 0h1m2 0h3m1 0h1m1 0h1M0 35.5h1m5 0h1m7 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h3m3 0h1m3 0h1M0 36.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1M0 37.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m5 0h5m3 0h1m1 0h1m9 0h1M0 38.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m3 0h3m1 0h1m1 0h5m1 0h2M0 39.5h1m5 0h1m3 0h1m5 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m3 0h1M0 40.5h7m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h5m2 0h2m1 0h3"/></svg>
+</div></div>
+    <div class="codelabel">SHOP CODE</div>
+    <div class="code">TKK-7F3K9P <svg class="ic sm g"><use href="#i-copy"/></svg></div>
+  </div>
+  <div class="card row">
+    <div class="grow"><b>Accept cashback requests</b><div class="sub">Customers can scan and send bills</div></div>
+    <div class="switch "></div>
+  </div>
+  <div class="two"><div class="btn pri"><svg class="ic sm"><use href="#i-print"/></svg> Print poster</div><div class="btn out"><svg class="ic sm"><use href="#i-share"/></svg> Share</div></div>
+  <div class="regen"><svg class="ic sm"><use href="#i-refresh"/></svg> Regenerate QR<span>Only if the printed QR is damaged or misused</span></div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div>
+<div class="scrim"></div>
+<div class="dialog">
+  <div class="dicon red"><svg class="ic "><use href="#i-warn"/></svg></div>
+  <h4>Regenerate QR?</h4>
+  <p>Your current QR and shop code <b>TKK-7F3K9P</b> will <b>stop working immediately</b>.</p>
+  <p>Customers scanning the old printed QR will see an error. You must print and paste the new QR.</p>
+  <div class="dacts"><span class="tbtn">Cancel</span><span class="btn danger sm">Regenerate</span></div>
+</div></div></div>
+  <div class="cap"><h3><span class="code">S4</span>Regenerate QR – confirm</h3>
+<p><b>Opens from:</b> S2 → “Regenerate QR”</p>
+<p><b>API:</b> <span class="api">generateShopQr (regenerate=true)</span></p>
+<ul><li>Always ask first: this is the only destructive action on the shopkeeper side.</li><li>After success, show the new QR in S2 and a snackbar: “New QR ready. Print it and replace the old one.”</li></ul></div>
+</div>
+<div class="item">
+  <div class="poster">
+    <div class="pband"><div class="logo">logo</div><span>Cashback App</span></div>
+    <div class="pbody">
+      <div class="ptitle">Scan &amp; Get Cashback</div>
+      <div class="psub">on your bill at</div>
+      <div class="pshop">Fresh Mart</div>
+      <div class="qr " style="width:236px;height:236px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#111111" d="M0 0.5h7m1 0h2m1 0h2m1 0h1m1 0h1m3 0h7m4 0h1m2 0h7M0 1.5h1m5 0h1m1 0h3m4 0h2m2 0h1m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h5m4 0h1m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m4 0h4m11 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m6 0h2m1 0h2m1 0h1m1 0h1m3 0h1m5 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h2m1 0h4m3 0h5m2 0h1M2 8.5h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m1 0h4m1 0h2m3 0h1m3 0h3m2 0h3M0 9.5h1m1 0h4m3 0h7m2 0h1m2 0h2m1 0h1m1 0h1m4 0h6m3 0h1M1 10.5h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h2m1 0h6m1 0h4m1 0h1m3 0h4M0 11.5h1m1 0h3m2 0h3m3 0h2m1 0h3m5 0h2m2 0h1m1 0h2m3 0h3m1 0h1M1 12.5h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1M0 13.5h1m2 0h2m4 0h3m2 0h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1M0 14.5h2m3 0h2m8 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h1m3 0h1M0 15.5h2m1 0h1m1 0h1m1 0h3m1 0h5m3 0h1m2 0h2m1 0h1m1 0h1m4 0h4m1 0h1m1 0h2M1 16.5h4m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m2 0h4m2 0h1m1 0h1m8 0h2M0 17.5h1m2 0h1m3 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h2m2 0h1m2 0h3m1 0h4m2 0h2M1 18.5h1m3 0h3m4 0h3m1 0h1m3 0h2m5 0h1m2 0h1m1 0h2m2 0h2M5 19.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1M0 20.5h2m4 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h5m1 0h3m1 0h2m7 0h2M0 21.5h1m7 0h2m1 0h5m1 0h1m5 0h2m1 0h1m4 0h7m1 0h2M0 22.5h2m1 0h7m1 0h1m2 0h2m2 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h2m2 0h3M0 23.5h3m4 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h1M2 24.5h2m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h3m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2M0 26.5h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h3M1 27.5h1m9 0h1m1 0h2m2 0h2m2 0h1m3 0h1m5 0h1m3 0h1m1 0h1m1 0h2M2 28.5h3m1 0h1m1 0h1m2 0h4m2 0h3m3 0h1m2 0h1m2 0h2m1 0h1m4 0h3M0 29.5h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h5M0 30.5h1m1 0h2m2 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m1 0h1m3 0h1m1 0h2m2 0h3M0 31.5h1m1 0h1m1 0h2m2 0h2m4 0h1m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m4 0h2M0 32.5h1m1 0h1m2 0h3m1 0h2m2 0h1m3 0h2m3 0h3m4 0h2m1 0h7M8 33.5h1m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h1m3 0h1m3 0h2m2 0h1M0 34.5h7m3 0h1m4 0h2m2 0h1m1 0h4m2 0h1m2 0h3m1 0h1m1 0h1M0 35.5h1m5 0h1m7 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h3m3 0h1m3 0h1M0 36.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1M0 37.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m5 0h5m3 0h1m1 0h1m9 0h1M0 38.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m3 0h3m1 0h1m1 0h5m1 0h2M0 39.5h1m5 0h1m3 0h1m5 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m3 0h1M0 40.5h7m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h5m2 0h2m1 0h3"/></svg>
+</div>
+      <div class="pcode">Shop code: <b>TKK-7F3K9P</b></div>
+      <div class="psteps"><span>① Open the app</span><span>② Tap <b>Scan QR</b></span><span>③ Enter bill amount</span></div>
+      <div class="pfoot">The shop checks your bill and adds cashback to your account.</div>
+    </div>
+  </div>
+  <div class="cap"><h3><span class="code">S5</span>Printable poster</h3>
+<p><b>Opens from:</b> S2 → “Print poster” / “Share”</p>
+<p><b>API:</b> <span class="api">none (uses data from S2)</span></p>
+<ul><li>Build it as an image/PDF on the phone and send it to Android Print (PrintHelper) or save to Gallery.</li><li>Print A5 or A4. Keep the QR <b>at least 6 cm</b> wide with a white border around it.</li><li>Always print the shop code under the QR (for customers whose camera can't scan).</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>Cashback Requests</h2><div class="right"><svg class="ic "><use href="#i-refresh"/></svg></div></div>
+<div class="content">
+  <div class="filters"><span class="f on">Pending (3)</span><span class="f">Approved</span><span class="f">Rejected</span><span class="f">Expired</span></div>
+  
+<div class="card req">
+  <div class="row"><div class="av">RS</div><div class="grow"><b>Rahul Sharma</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 98765 43210</div></div><div class="time">20 Dec, 4:30 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹850</b></div><div><span class="sub">Bill no.</span><b>1123</b></div></div>
+  <div class="note">“Paid by UPI”</div>
+  
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+  
+<div class="card req">
+  <div class="row"><div class="av">PK</div><div class="grow"><b>Priya Kulkarni</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 91234 56780</div></div><div class="time">20 Dec, 4:12 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹1240</b></div><div><span class="sub">Bill no.</span><b>–</b></div></div>
+  
+  <div class="warnbox"><svg class="ic sm"><use href="#i-warn"/></svg> Sent from away from your shop. Check the bill before approving.</div>
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+  
+<div class="card req">
+  <div class="row"><div class="av">AM</div><div class="grow"><b>Amit More</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 99887 76655</div></div><div class="time">20 Dec, 3:58 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹420</b></div><div><span class="sub">Bill no.</span><b>1119</b></div></div>
+  
+  
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">S6</span>Cashback Requests (inbox)</h3>
+<p><b>Opens from:</b> S1 tile / banner, or tapping a CASHBACK_REQUEST push</p>
+<p><b>API:</b> <span class="api">getCashbackRequests (shopkeeperId + status)</span></p>
+<ul><li>Filter chips → call the API again with status PENDING / APPROVED / REJECTED / EXPIRED.</li><li>Show <code>createdAtText</code> as the time. Newest is on top (the server sorts it).</li><li><b>outsideShop = true</b> → show the amber warning box. It's a hint, not a block.</li><li>Approved / Rejected / Expired tabs show the same card with a status chip instead of the buttons.</li><li>Pull to refresh. Empty list → “No pending requests” (see States).</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>Cashback Requests</h2></div>
+<div class="content">
+  <div class="filters"><span class="f on">Pending (3)</span><span class="f">Approved</span><span class="f">Rejected</span><span class="f">Expired</span></div>
+  
+<div class="card req">
+  <div class="row"><div class="av">RS</div><div class="grow"><b>Rahul Sharma</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 98765 43210</div></div><div class="time">20 Dec, 4:30 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹850</b></div><div><span class="sub">Bill no.</span><b>1123</b></div></div>
+  <div class="note">“Paid by UPI”</div>
+  
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+  
+<div class="card req">
+  <div class="row"><div class="av">PK</div><div class="grow"><b>Priya Kulkarni</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 91234 56780</div></div><div class="time">20 Dec, 4:12 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹1240</b></div><div><span class="sub">Bill no.</span><b>–</b></div></div>
+  
+  <div class="warnbox"><svg class="ic sm"><use href="#i-warn"/></svg> Sent from away from your shop. Check the bill before approving.</div>
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+  
+<div class="card req">
+  <div class="row"><div class="av">AM</div><div class="grow"><b>Amit More</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 99887 76655</div></div><div class="time">20 Dec, 3:58 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹420</b></div><div><span class="sub">Bill no.</span><b>1119</b></div></div>
+  
+  
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div>
+<div class="scrim"></div>
+<div class="sheet">
+  <div class="handle"></div>
+  <h4>Approve cashback</h4>
+  <div class="sub">Rahul Sharma · Bill <b>₹850</b> · No. 1123</div>
+  <div class="label">Cashback amount</div><div class="input filled big focus"><span class="grow"><span class="rs">₹</span> 50</span></div>
+  <div class="quick"><span>2% · ₹17</span><span>5% · ₹42.50</span><span>10% · ₹85</span></div>
+  <div class="helper">More than ₹0 and not more than the bill (₹850).</div>
+  <div class="two"><div class="btn out">Cancel</div><div class="btn pri">Approve ₹50</div></div>
+</div></div></div>
+  <div class="cap"><h3><span class="code">S7</span>Approve – enter cashback</h3>
+<p><b>Opens from:</b> S6 → “Approve”</p>
+<p><b>API:</b> <span class="api">respondCashbackRequest (action APPROVED, cashback)</span></p>
+<ul><li>Bottom sheet over the inbox. Number keyboard opens automatically.</li><li>Quick chips just fill the amount (optional idea; percentages are your choice).</li><li>Disable the button while sending. On success: remove the card, snackbar “₹50 cashback given to Rahul”.</li><li>The cashback appears in the customer's existing cashback list, the same as Add Customer.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>Cashback Requests</h2></div>
+<div class="content">
+  <div class="filters"><span class="f on">Pending (3)</span><span class="f">Approved</span><span class="f">Rejected</span><span class="f">Expired</span></div>
+  
+<div class="card req">
+  <div class="row"><div class="av">RS</div><div class="grow"><b>Rahul Sharma</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 98765 43210</div></div><div class="time">20 Dec, 4:30 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹850</b></div><div><span class="sub">Bill no.</span><b>1123</b></div></div>
+  <div class="note">“Paid by UPI”</div>
+  
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+  
+<div class="card req">
+  <div class="row"><div class="av">PK</div><div class="grow"><b>Priya Kulkarni</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 91234 56780</div></div><div class="time">20 Dec, 4:12 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹1240</b></div><div><span class="sub">Bill no.</span><b>–</b></div></div>
+  
+  <div class="warnbox"><svg class="ic sm"><use href="#i-warn"/></svg> Sent from away from your shop. Check the bill before approving.</div>
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+  
+<div class="card req">
+  <div class="row"><div class="av">AM</div><div class="grow"><b>Amit More</b><div class="sub"><svg class="ic xs"><use href="#i-phone"/></svg> 99887 76655</div></div><div class="time">20 Dec, 3:58 pm</div></div>
+  <div class="billrow"><div><span class="sub">Bill amount</span><b class="amt">₹420</b></div><div><span class="sub">Bill no.</span><b>1119</b></div></div>
+  
+  
+  <div class="acts"><div class="btn danger-out sm"><svg class="ic sm"><use href="#i-close"/></svg> Reject</div><div class="btn pri sm"><svg class="ic sm"><use href="#i-check"/></svg> Approve</div></div>
+</div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div>
+<div class="scrim"></div>
+<div class="dialog">
+  <div class="dicon red"><svg class="ic "><use href="#i-close"/></svg></div>
+  <h4>Reject this request?</h4>
+  <p><b>Rahul Sharma</b> · Bill ₹850 · No. 1123</p>
+  <p>The customer will get a notification that you rejected it.</p>
+  <div class="dacts"><span class="tbtn">Cancel</span><span class="btn danger sm">Reject</span></div>
+</div></div></div>
+  <div class="cap"><h3><span class="code">S8</span>Reject – confirm</h3>
+<p><b>Opens from:</b> S6 → “Reject”</p>
+<p><b>API:</b> <span class="api">respondCashbackRequest (action REJECTED)</span></p>
+<ul><li>No amount needed. On success: remove the card and show snackbar “Request rejected”.</li><li>If the API says REQUEST_ALREADY_HANDLED, just refresh the list.</li></ul></div>
+</div></div><div class="groupt">Customer screens &amp; notifications</div><div class="grid">
+<div class="item">
+  <div class="phone"><div class="screen ">
+<div class="hdr"><div class="logo">logo</div><h2>Hi,Rahul</h2></div>
+<div class="content">
+  <div class="hero"><span class="new">NEW</span>
+    <div class="hsmall">Shopping now?</div>
+    <div class="htext">Scan the shop's QR and get cashback on your bill</div>
+    <div class="hbtn"><svg class="ic sm"><use href="#i-scan"/></svg> Scan QR</div>
+    <div class="hbg"><svg class="ic "><use href="#i-qr"/></svg></div>
+  </div>
+  <div class="sect">CASHBACK</div>
+  <div class="tiles">
+    <div class="tile"><span class="new">NEW</span><div class="circ"><svg class="ic "><use href="#i-scan"/></svg></div>Scan Shop QR</div>
+    <div class="tile"><span class="new">NEW</span><div class="circ"><svg class="ic "><use href="#i-receipt"/></svg></div>My Requests</div>
+  </div>
+  <div class="sect">LATEST REQUEST</div>
+  
+<div class="card creq">
+  <div class="row"><div class="sq"><svg class="ic "><use href="#i-store"/></svg></div><div class="grow"><b>Fresh Mart</b><div class="sub">20 Dec 2026, 4:30 pm</div></div><span class="chip pending">Pending</span></div>
+  <div class="kv">Bill <b>₹850</b> · No. 1123</div>
+  <div class="msg ">Waiting for the shop to respond</div>
+</div>
+  <div class="placeholder">Your existing customer home content stays here</div>
+</div>
+<div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">C1</span>Customer Home (additions)</h3>
+<p><b>Opens from:</b> App start / Home tab (customer profile)</p>
+<p><b>API:</b> <span class="api">getCashbackRequests (customerId) → latest one</span></p>
+<ul><li>Add the green “Scan QR” card and the two tiles. Keep everything else on the existing home.</li><li>“Latest request” card is optional; hide it when there are no requests.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen dark">
+<div class="camtop"><div class="cbtn"><svg class="ic "><use href="#i-back"/></svg></div><span>Scan shop QR</span><div class="cbtn"><svg class="ic "><use href="#i-flash"/></svg></div></div>
+<div class="cam">
+  <div class="frame"><div class="qr faint" style="width:200px;height:200px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#111111" d="M0 0.5h7m1 0h2m1 0h2m1 0h1m1 0h1m3 0h7m4 0h1m2 0h7M0 1.5h1m5 0h1m1 0h3m4 0h2m2 0h1m2 0h1m1 0h5m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h5m4 0h1m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m4 0h4m11 0h1m1 0h5m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m6 0h2m1 0h2m1 0h1m1 0h1m3 0h1m5 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m1 0h1m2 0h2m1 0h4m3 0h5m2 0h1M2 8.5h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m1 0h4m1 0h2m3 0h1m3 0h3m2 0h3M0 9.5h1m1 0h4m3 0h7m2 0h1m2 0h2m1 0h1m1 0h1m4 0h6m3 0h1M1 10.5h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h2m1 0h6m1 0h4m1 0h1m3 0h4M0 11.5h1m1 0h3m2 0h3m3 0h2m1 0h3m5 0h2m2 0h1m1 0h2m3 0h3m1 0h1M1 12.5h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1M0 13.5h1m2 0h2m4 0h3m2 0h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1M0 14.5h2m3 0h2m8 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m1 0h1m3 0h1M0 15.5h2m1 0h1m1 0h1m1 0h3m1 0h5m3 0h1m2 0h2m1 0h1m1 0h1m4 0h4m1 0h1m1 0h2M1 16.5h4m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m2 0h4m2 0h1m1 0h1m8 0h2M0 17.5h1m2 0h1m3 0h1m2 0h1m2 0h1m3 0h2m1 0h1m1 0h2m2 0h1m2 0h3m1 0h4m2 0h2M1 18.5h1m3 0h3m4 0h3m1 0h1m3 0h2m5 0h1m2 0h1m1 0h2m2 0h2M5 19.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1M0 20.5h2m4 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h5m1 0h3m1 0h2m7 0h2M0 21.5h1m7 0h2m1 0h5m1 0h1m5 0h2m1 0h1m4 0h7m1 0h2M0 22.5h2m1 0h7m1 0h1m2 0h2m2 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h2m2 0h3M0 23.5h3m4 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h1M2 24.5h2m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h3m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2M0 26.5h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h3M1 27.5h1m9 0h1m1 0h2m2 0h2m2 0h1m3 0h1m5 0h1m3 0h1m1 0h1m1 0h2M2 28.5h3m1 0h1m1 0h1m2 0h4m2 0h3m3 0h1m2 0h1m2 0h2m1 0h1m4 0h3M0 29.5h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h5M0 30.5h1m1 0h2m2 0h2m3 0h1m1 0h1m2 0h1m3 0h2m1 0h2m1 0h1m3 0h1m1 0h2m2 0h3M0 31.5h1m1 0h1m1 0h2m2 0h2m4 0h1m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m4 0h2M0 32.5h1m1 0h1m2 0h3m1 0h2m2 0h1m3 0h2m3 0h3m4 0h2m1 0h7M8 33.5h1m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h1m3 0h1m3 0h2m2 0h1M0 34.5h7m3 0h1m4 0h2m2 0h1m1 0h4m2 0h1m2 0h3m1 0h1m1 0h1M0 35.5h1m5 0h1m7 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h3m3 0h1m3 0h1M0 36.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1M0 37.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m5 0h5m3 0h1m1 0h1m9 0h1M0 38.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m3 0h3m1 0h1m1 0h5m1 0h2M0 39.5h1m5 0h1m3 0h1m5 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m3 0h1M0 40.5h7m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h5m2 0h2m1 0h3"/></svg>
+</div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><b class="line"></b></div>
+  <div class="camtext">Point your camera at the QR code in the shop</div>
+</div>
+<div class="campanel"><div class="sub center">Can't scan the QR?</div><div class="btn out"><svg class="ic sm"><use href="#i-keyboard"/></svg> Enter shop code</div></div></div></div>
+  <div class="cap"><h3><span class="code">C2</span>Scan Shop QR</h3>
+<p><b>Opens from:</b> C1 “Scan QR” card or tile</p>
+<p><b>API:</b> <span class="api">resolveShopQr (after a QR is read)</span></p>
+<ul><li>Full screen camera (CameraX + ML Kit barcode). No bottom nav here.</li><li>Accept only QR text starting with <code>cashbackapp://shop/</code>; anything else → “Not a shop QR”.</li><li>Show a small loader on the frame while resolveShopQr runs, then open C4.</li><li>Ask camera permission first. If denied, show the “Enter shop code” option only.</li><li>The QR on this page is a real sample; scanning it opens a fake test token.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>Enter shop code</h2></div>
+<div class="content">
+  <div class="card">
+    <div class="row gap"><div class="sqi"><svg class="ic g"><use href="#i-store"/></svg></div><b>Find a shop</b></div>
+    <div class="label">Shop code</div><div class="input filled  focus"><svg class="ic g"><use href="#i-keyboard"/></svg><span class="grow"><span class="mono">TKK-7F3K9P</span></span></div>
+    <div class="helper">Printed under the QR code in the shop. Lower case and spaces are fine.</div>
+    <div class="btn pri mt">Find shop</div>
+  </div>
+  <div class="empty"><svg class="ic huge"><use href="#i-qr"/></svg><b>No camera? No problem</b><span>Type the code shown on the shop's QR poster</span></div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">C3</span>Enter shop code</h3>
+<p><b>Opens from:</b> C2 → “Enter shop code”</p>
+<p><b>API:</b> <span class="api">resolveShopCode</span></p>
+<ul><li>Same look as your existing “Search customer” card.</li><li>Keyboard: all caps, no autocorrect. Button disabled until something is typed.</li><li>Wrong code → red text under the field: “Shop code not found. Please check and try again.”</li><li>Success → open C4 (same screen as after scanning).</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>Cashback request</h2></div>
+<div class="content">
+  <div class="card row gap">
+    <div class="shopimg"><svg class="ic "><use href="#i-store"/></svg></div>
+    <div class="grow"><b class="big">Fresh Mart</b><div class="sub">Shop 4, MG Road, Nashik</div><span class="chip ok mt4"><svg class="ic xs"><use href="#i-check"/></svg> Shop found</span></div>
+  </div>
+  <div class="card">
+    <div class="label">Bill amount *</div><div class="input filled big focus"><span class="grow"><span class="rs">₹</span> 850</span></div>
+    <div class="label">Bill number (optional)</div><div class="input filled  "><svg class="ic g"><use href="#i-receipt"/></svg><span class="grow">1123</span></div>
+    <div class="label">Note for shopkeeper (optional)</div><div class="input filled  "><span class="grow">Paid by UPI</span><span class="count">11/200</span></div>
+  </div>
+  <div class="locbox"><svg class="ic sm g"><use href="#i-pin"/></svg><span>Your location is shared once to confirm you're at the shop.</span></div>
+  <div class="btn pri mt">Send request</div>
+  <div class="sub center mt">The shopkeeper decides the cashback amount.</div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">C4</span>Send cashback request</h3>
+<p><b>Opens from:</b> C2 after a good scan, or C3 after a good code</p>
+<p><b>API:</b> <span class="api">createCashbackRequest (customerId, qrToken or shopCode, billAmount, …)</span></p>
+<ul><li>Shop name, address and photo come from the resolve API (<code>shopImageUrl</code>; show a store icon if empty).</li><li>Send the <code>qrToken</code> (from scan) <b>or</b> <code>shopCode</code> (typed). Don't save either.</li><li>Bill amount: number keyboard, up to 2 decimals. Location is optional: send it if permission is given, skip it if not.</li><li>Disable the button while sending so it can't be sent twice.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>Cashback request</h2></div>
+<div class="content center">
+  <div class="okcirc"><div><svg class="ic "><use href="#i-check"/></svg></div></div>
+  <div class="oktitle">Request sent!</div>
+  <div class="sub center">You will get a notification when the shopkeeper responds.</div>
+  <div class="card summarytbl">
+    <div><span>Shop</span><b>Fresh Mart</b></div>
+    <div><span>Bill amount</span><b>₹850</b></div>
+    <div><span>Bill no.</span><b>1123</b></div>
+    <div><span>Sent</span><b>20 Dec 2026, 4:30 pm</b></div>
+    <div><span>Status</span><span class="chip pending">Pending</span></div>
+  </div>
+  <div class="btn pri">View my requests</div>
+  <div class="btn out mt">Back to home</div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">C5</span>Request sent</h3>
+<p><b>Opens from:</b> C4 after success (HTTP 201)</p>
+<p><b>API:</b> <span class="api">none (uses the createCashbackRequest response)</span></p>
+<ul><li>Message text comes from the API <code>message</code>.</li><li>Back button goes Home, not back to the form (so it can't be sent twice).</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen "><div class="hdr"><div class="back"><svg class="ic "><use href="#i-back"/></svg></div><h2>My Requests</h2><div class="right"><svg class="ic "><use href="#i-refresh"/></svg></div></div>
+<div class="content">
+  <div class="filters"><span class="f on">All</span><span class="f">Pending</span><span class="f">Approved</span><span class="f">Rejected</span></div>
+  
+<div class="card creq">
+  <div class="row"><div class="sq"><svg class="ic "><use href="#i-store"/></svg></div><div class="grow"><b>Fresh Mart</b><div class="sub">20 Dec 2026, 4:30 pm</div></div><span class="chip pending">Pending</span></div>
+  <div class="kv">Bill <b>₹850</b> · No. 1123</div>
+  <div class="msg ">Waiting for the shop to respond</div>
+</div>
+  
+<div class="card creq">
+  <div class="row"><div class="sq"><svg class="ic "><use href="#i-store"/></svg></div><div class="grow"><b>Sai Medical</b><div class="sub">19 Dec 2026, 7:05 pm</div></div><span class="chip ok">Approved</span></div>
+  <div class="kv">Bill <b>₹640</b> · No. A-77</div>
+  <div class="msg good">₹32 cashback added to your account</div>
+</div>
+  
+<div class="card creq">
+  <div class="row"><div class="sq"><svg class="ic "><use href="#i-store"/></svg></div><div class="grow"><b>City Bakery</b><div class="sub">18 Dec 2026, 9:40 am</div></div><span class="chip rej">Rejected</span></div>
+  <div class="kv">Bill <b>₹210</b></div>
+  <div class="msg bad">The shop rejected this request</div>
+</div>
+  
+<div class="card creq">
+  <div class="row"><div class="sq"><svg class="ic "><use href="#i-store"/></svg></div><div class="grow"><b>Fresh Mart</b><div class="sub">15 Dec 2026, 6:20 pm</div></div><span class="chip exp">Expired</span></div>
+  <div class="kv">Bill <b>₹500</b></div>
+  <div class="msg ">No response in 24 hours. You can send it again.</div>
+</div>
+</div><div class="nav"><div class="on"><svg class="ic "><use href="#i-home"/></svg><span>Home</span></div><div class=""><svg class="ic "><use href="#i-swap"/></svg><span>Transactions</span></div><div class=""><svg class="ic "><use href="#i-person"/></svg><span>Profile</span></div></div></div></div>
+  <div class="cap"><h3><span class="code">C6</span>My Requests</h3>
+<p><b>Opens from:</b> C1 tile, C5 button, or tapping a cashback push</p>
+<p><b>API:</b> <span class="api">getCashbackRequests (customerId + status)</span></p>
+<ul><li>Chip colours: Pending amber, Approved green, Rejected red, Expired grey.</li><li>Approved card shows the <code>cashback</code> amount from the API.</li><li>Customers never see the outside-shop flag.</li></ul></div>
+</div>
+<div class="item">
+  <div class="phone"><div class="screen lockbg">
+<div class="lock"><div class="ltime">4:31</div><div class="ldate">Sunday, 20 December</div>
+<div class="notif"><div class="nhead"><span class="napp"><svg class="ic xs"><use href="#i-qr"/></svg></span>Cashback App · now<span class="nwho">shopkeeper</span></div><b>New cashback request</b><div>Rahul Sharma sent a cashback request for a bill of Rs. 850.</div></div>
+<div class="notif"><div class="nhead"><span class="napp"><svg class="ic xs"><use href="#i-qr"/></svg></span>Cashback App · now<span class="nwho">customer</span></div><b>Cashback received</b><div>You received Rs. 50 cashback.</div></div>
+<div class="notif"><div class="nhead"><span class="napp"><svg class="ic xs"><use href="#i-qr"/></svg></span>Cashback App · now<span class="nwho">customer</span></div><b>Cashback request rejected</b><div>Fresh Mart rejected your cashback request.</div></div>
+</div></div></div>
+  <div class="cap"><h3><span class="code">N1</span>Push notifications</h3>
+<p><b>Opens from:</b> Firebase push (existing FCM setup)</p>
+<p><b>API:</b> none</p>
+<ul><li><code>CASHBACK_REQUEST</code> → shopkeeper: open S6 (Pending) and refresh the badge.</li><li><code>CASHBACK_RECEIVED</code> → customer: open C6 (or your existing cashback screen).</li><li><code>CASHBACK_REQUEST_REJECTED</code> → customer: open C6.</li><li>Texts above are exactly what the server sends today.</li></ul></div>
+</div></div>
+<div class="panel">
+  <h2>States &amp; messages</h2>
+  <p class="muted">Show the API <code>message</code> text where possible. Each card says where it appears and which <code>errorCode</code> triggers it.</p>
+  <div class="states">
+    
+<div class="state"><div class="dicon red"><svg class="ic "><use href="#i-qr"/></svg></div><b>QR not valid</b><p>This QR code is not valid. Ask the shopkeeper for the latest QR code.</p>
+<div class="sacts"><span class="btn pri sm">Scan again</span><span class="btn out sm">Enter code</span></div><div class="where">C2 after scan · QR_INVALID</div></div>
+    
+<div class="state"><div class="dicon amber"><svg class="ic "><use href="#i-pause"/></svg></div><b>Shop not accepting requests</b><p>This shop has paused cashback requests. Please ask the shopkeeper or try later.</p>
+<div class="sacts"><span class="btn pri sm">OK</span></div><div class="where">C2 / C3 · QR_PAUSED</div></div>
+    
+<div class="state"><div class="dicon red"><svg class="ic "><use href="#i-store"/></svg></div><b>Shop code not found</b><p>Shop code not found. Please check and try again.</p>
+<div class="sacts"><span class="inl">Red text under the field</span></div><div class="where">C3 · SHOP_CODE_INVALID</div></div>
+    
+<div class="state"><div class="dicon amber"><svg class="ic "><use href="#i-clock"/></svg></div><b>Already waiting</b><p>You already have a pending request at this shop. Wait for the shopkeeper to respond.</p>
+<div class="sacts"><span class="btn pri sm">View my requests</span></div><div class="where">C4 · REQUEST_ALREADY_PENDING</div></div>
+    
+<div class="state"><div class="dicon amber"><svg class="ic "><use href="#i-warn"/></svg></div><b>Daily limit reached</b><p>You can send up to 10 requests a day. Please try again tomorrow.</p>
+<div class="sacts"><span class="btn pri sm">OK</span></div><div class="where">C4 · DAILY_LIMIT_REACHED</div></div>
+    
+<div class="state"><div class="dicon grey"><svg class="ic "><use href="#i-info"/></svg></div><b>This is your own shop</b><p>You can't send a cashback request to your own shop.</p>
+<div class="sacts"><span class="btn pri sm">OK</span></div><div class="where">C4 · OWN_SHOP / NOT_A_CUSTOMER</div></div>
+    
+<div class="state"><div class="dicon green"><svg class="ic "><use href="#i-inbox"/></svg></div><b>No pending requests</b><p>When customers scan your QR, their bills will appear here.</p>
+<div class="sacts"><span class="btn out sm"><svg class="ic xs"><use href="#i-qr"/></svg> Show my QR</span></div><div class="where">S6 · empty list</div></div>
+    
+<div class="state"><div class="dicon green"><svg class="ic "><use href="#i-receipt"/></svg></div><b>No requests yet</b><p>Scan a shop's QR after shopping to ask for cashback.</p>
+<div class="sacts"><span class="btn pri sm"><svg class="ic xs"><use href="#i-scan"/></svg> Scan QR</span></div><div class="where">C6 · empty list</div></div>
+    
+<div class="state"><div class="dicon grey"><svg class="ic "><use href="#i-check"/></svg></div><b>Already handled</b><p>This request was already approved, rejected or expired.</p>
+<div class="sacts"><span class="inl">Snackbar + refresh list</span></div><div class="where">S7 / S8 · REQUEST_ALREADY_HANDLED</div></div>
+    
+<div class="state"><div class="dicon grey"><svg class="ic "><use href="#i-refresh"/></svg></div><b>Something went wrong</b><p>Something went wrong. Please try again.</p>
+<div class="sacts"><span class="btn out sm">Retry</span></div><div class="where">Any screen · SERVER_ERROR / no internet</div></div>
+  </div>
+</div>
+<div class="panel">
+  <h2>Design tokens (picked from your screenshots)</h2>
+  <p class="muted">Match these to your existing <code>colors.xml</code> / styles. No new colours are needed except amber and red for status.</p>
+  <div class="swatches">
+    <div class="sw"><span style="background:#0B4F2A"></span><b>#0B4F2A</b><small>Header / primary dark</small></div><div class="sw"><span style="background:#0F6B32"></span><b>#0F6B32</b><small>Summary cards, primary button</small></div><div class="sw"><span style="background:#EEF6E9"></span><b>#EEF6E9</b><small>Tile background</small></div><div class="sw"><span style="background:#C9E3BF"></span><b>#C9E3BF</b><small>Tile border</small></div><div class="sw"><span style="background:#DCEFD3"></span><b>#DCEFD3</b><small>Tile icon circle</small></div><div class="sw"><span style="background:#F3F3F3"></span><b>#F3F3F3</b><small>Screen background</small></div><div class="sw"><span style="background:#FFF4DC"></span><b>#FFF4DC</b><small>Pending / warning bg</small></div><div class="sw"><span style="background:#8A5300"></span><b>#8A5300</b><small>Pending / warning text</small></div><div class="sw"><span style="background:#FDE7E7"></span><b>#FDE7E7</b><small>Rejected bg</small></div><div class="sw"><span style="background:#C62828"></span><b>#C62828</b><small>Rejected / danger</small></div><div class="sw"><span style="background:#ECECEC"></span><b>#ECECEC</b><small>Expired bg</small></div><div class="sw"><span style="background:#1C1C1C"></span><b>#1C1C1C</b><small>Main text</small></div>
+  </div>
+  <table class="spec">
+    <tr><th>Element</th><th>Size</th><th>Element</th><th>Size</th></tr>
+    <tr><td>Header height</td><td>64dp</td><td>Card corner radius</td><td>16dp</td></tr>
+    <tr><td>Bottom nav height</td><td>64dp</td><td>Tile corner radius</td><td>14dp</td></tr>
+    <tr><td>Screen padding</td><td>14–16dp</td><td>Button height / radius</td><td>46dp / 12dp</td></tr>
+    <tr><td>Title text</td><td>17sp bold</td><td>Input height / radius</td><td>48dp / 10dp</td></tr>
+    <tr><td>Body text</td><td>14sp</td><td>Section label (MANAGE)</td><td>11sp bold, letter-spacing 0.1</td></tr>
+    <tr><td>Amount text</td><td>20–22sp bold</td><td>QR on screen / on print</td><td>≥170dp / ≥6 cm</td></tr>
+  </table>
+</div></div></body></html>

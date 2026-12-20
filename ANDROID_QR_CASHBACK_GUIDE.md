@@ -3,6 +3,8 @@
 What each new API does, which screen uses it, when to call it, and what to do with the answer.
 
 > ✅ **These APIs are built** on branch `devphase2-20122026`, not yet deployed. The live reference with examples is Swagger: open `/api-docs` on the server and look under the **"QR Cashback Requests"** section.
+>
+> 🎨 **Screen designs:** open `ANDROID_QR_UI_MOCKUPS.html` (same folder) in a browser. It has every screen (S1–S8 shopkeeper, C1–C6 customer, N1 notifications), the error states and the colours.
 
 ---
 
