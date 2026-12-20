@@ -1,0 +1,5590 @@
+{
+  "info": {
+    "name": "Cashback API",
+    "_postman_id": "8f0f3c1e-6a43-4b7e-9d1a-cashbackapi11",
+    "description": "Generated from functions/docs/swagger.json (API version 1.1.0).\n\n## Setup (once)\n1. Click the collection → **Variables** tab.\n2. Set **baseUrl** (local `http://localhost:5001`, server `http://72.62.195.21:5001`).\n3. Set **shopkeeperId**, **shopId** (a shop owned by that shopkeeper) and **customerId** (a user with profile `customer`). Set **customerMobile** to that customer's mobile, and **userId** for the user/notification APIs.\n4. Leave **qrToken / shopCode / requestId / cashbackId / oldQrToken** empty: the QR flow fills them in.\n\n## QR flow\nRun folder **\"QR Cashback Flow (run in order)\"** top to bottom (or with the Collection Runner). Each step saves what the next step needs, and the tests show pass/fail. Step 01 and 18 show the QR picture in the response **Visualize** tab.\n\n⚠ Use a **test shop and test customer**: the flow creates real requests and cashback entries and sends push notifications. Step 18 replaces the shop's QR, so any printed QR stops working. Each run creates 2 requests, and a customer can send at most 10 per day.\n\n## Login token\nThe QR endpoints accept an optional `Authorization: Bearer {{idToken}}` header (disabled by default). /deleteAccount requires it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "QR Cashback Flow (run in order)",
+      "description": "Hand-written end-to-end flow with tests. Run top to bottom.",
+      "item": [
+        {
+          "name": "01 Shopkeeper - Get shop QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/generateShopQr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "generateShopQr"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopId\": \"{{shopId}}\",\n  \"regenerate\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Returns the existing QR (or creates the first one). Saves qrToken and shopCode for the next steps. See the **Visualize** tab for the QR picture."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "const d = body.data || {};",
+                  "pm.collectionVariables.set(\"qrToken\", d.qrToken);",
+                  "pm.collectionVariables.set(\"shopCode\", d.shopCode);",
+                  "pm.test(\"QR image is a PNG\", () => pm.expect(d.qrImage).to.match(/^data:image\\/png;base64,/));",
+                  "pm.test(\"QR url uses the token\", () => pm.expect(d.qrUrl).to.include(d.qrToken));",
+                  "// Open the 'Visualize' tab in the response panel to see the QR. You can scan it from your screen.",
+                  "pm.visualizer.set(`<div style=\"text-align:center;font-family:sans-serif\"><h2>{{shopName}}</h2><img src=\"{{img}}\" width=\"320\"/><h3>Shop code: {{code}}</h3><p style=\"color:#777\">{{url}}</p><p>Requests {{state}}</p></div>`,",
+                  "    { img: d.qrImage, shopName: d.shopName, code: d.shopCode, url: d.qrUrl, state: d.qrActive ? 'ON' : 'PAUSED' });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "02 Customer - Resolve scanned QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/resolveShopQr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resolveShopQr"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qrToken\": \"{{qrToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "What the app calls right after scanning `cashbackapp://shop/<token>`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"shop matches\", () => pm.expect(body.data.shopId).to.eql(pm.variables.get(\"shopId\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "03 Customer - Resolve typed shop code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/resolveShopCode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resolveShopCode"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopCode\": \"{{shopCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Fallback when the camera can't read the QR. Lower case and spaces are accepted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"shop matches\", () => pm.expect(body.data.shopId).to.eql(pm.variables.get(\"shopId\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "04 Customer - Send cashback request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"qrToken\": \"{{qrToken}}\",\n  \"billAmount\": 850,\n  \"billNumber\": \"1123\",\n  \"note\": \"Postman test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Optional: add \"latitude\" and \"longitude\". If they are more than 300 m from the shop, the shopkeeper sees outsideShop=true. Saves requestId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.collectionVariables.set(\"requestId\", body.data.requestId);",
+                  "pm.test(\"status PENDING\", () => pm.expect(body.data.status).to.eql(\"PENDING\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "05 Customer - Send again (expect REQUEST_ALREADY_PENDING)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"qrToken\": \"{{qrToken}}\",\n  \"billAmount\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errorCode is REQUEST_ALREADY_PENDING\", () => pm.expect(body.errorCode).to.eql(\"REQUEST_ALREADY_PENDING\"));",
+                  "pm.test(\"success is false\", () => pm.expect(body.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "06 Customer - Zero bill (expect INVALID_AMOUNT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"qrToken\": \"{{qrToken}}\",\n  \"billAmount\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode is INVALID_AMOUNT\", () => pm.expect(body.errorCode).to.eql(\"INVALID_AMOUNT\"));",
+                  "pm.test(\"success is false\", () => pm.expect(body.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "07 Shopkeeper - Pending requests inbox",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getCashbackRequests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getCashbackRequests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"status\": \"PENDING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "const item = body.data.requests.find(r => r.requestId === pm.variables.get(\"requestId\"));",
+                  "pm.test(\"new request is in the inbox\", () => pm.expect(item).to.be.an(\"object\"));",
+                  "pm.test(\"shopkeeper sees outsideShop\", () => pm.expect(item).to.have.property(\"outsideShop\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "08 Customer - My requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getCashbackRequests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getCashbackRequests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"customer never sees outsideShop\", () => body.data.requests.forEach(r => pm.expect(r).to.not.have.property(\"outsideShop\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "09 Shopkeeper - Approve with cashback above bill (expect INVALID_AMOUNT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/respondCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "respondCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"action\": \"APPROVED\",\n  \"cashback\": 900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode is INVALID_AMOUNT\", () => pm.expect(body.errorCode).to.eql(\"INVALID_AMOUNT\"));",
+                  "pm.test(\"success is false\", () => pm.expect(body.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "10 Shopkeeper - Approve request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/respondCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "respondCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"action\": \"APPROVED\",\n  \"cashback\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates a normal cashback entry (same as /addCashbackToExistingCustomer) and sends the customer the 'Cashback received' push. Saves cashbackId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.collectionVariables.set(\"cashbackId\", body.data.cashbackId);",
+                  "pm.test(\"cashback entry created\", () => pm.expect(body.data.cashbackId).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "11 Shopkeeper - Approve again (expect REQUEST_ALREADY_HANDLED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/respondCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "respondCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"action\": \"APPROVED\",\n  \"cashback\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errorCode is REQUEST_ALREADY_HANDLED\", () => pm.expect(body.errorCode).to.eql(\"REQUEST_ALREADY_HANDLED\"));",
+                  "pm.test(\"success is false\", () => pm.expect(body.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "12 Existing API - Customer list shows the approved cashback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getCustomerListByShopkeeperId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getCustomerListByShopkeeperId"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Existing endpoint (old response format). Proves the approved QR cashback shows in the existing shopkeeper screens."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cashbackId = pm.variables.get(\"cashbackId\");",
+                  "const found = (body.customers || []).some(c => (c.cashbackHistory || []).some(h => h.cashbackId === cashbackId));",
+                  "pm.test(\"approved QR cashback appears in the existing list\", () => pm.expect(found).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "13 Customer - Send another request (to reject)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"qrToken\": \"{{qrToken}}\",\n  \"billAmount\": 300,\n  \"note\": \"Will be rejected\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.collectionVariables.set(\"requestId\", body.data.requestId);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "14 Shopkeeper - Reject request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/respondCashbackRequest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "respondCashbackRequest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"action\": \"REJECTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"status REJECTED\", () => pm.expect(body.data.status).to.eql(\"REJECTED\"));",
+                  "pm.test(\"no cashback created\", () => pm.expect(body.data.cashbackId).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "15 Shopkeeper - Pause requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/setShopQrStatus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "setShopQrStatus"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopId\": \"{{shopId}}\",\n  \"qrActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"paused\", () => pm.expect(body.data.qrActive).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "16 Customer - Scan while paused (expect QR_PAUSED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/resolveShopQr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resolveShopQr"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qrToken\": \"{{qrToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errorCode is QR_PAUSED\", () => pm.expect(body.errorCode).to.eql(\"QR_PAUSED\"));",
+                  "pm.test(\"success is false\", () => pm.expect(body.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "17 Shopkeeper - Resume requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/setShopQrStatus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "setShopQrStatus"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopId\": \"{{shopId}}\",\n  \"qrActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"active again\", () => pm.expect(body.data.qrActive).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "18 Shopkeeper - Regenerate QR (⚠ old printed QR stops working)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Optional today. Enable it once the app sends Firebase ID tokens (server setting QR_API_AUTH_REQUIRED=true makes it required)."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/generateShopQr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "generateShopQr"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopId\": \"{{shopId}}\",\n  \"regenerate\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Only run this on a test shop.** Any printed QR for this shop stops working immediately."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"oldQrToken\", pm.variables.get(\"qrToken\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"success is true\", () => pm.expect(body.success).to.eql(true));",
+                  "pm.test(\"standard response shape\", () => pm.expect(body).to.have.all.keys(\"success\", \"data\", \"message\", \"errorCode\", \"timestamp\"));",
+                  "pm.test(\"new token issued\", () => pm.expect(body.data.qrToken).to.not.eql(pm.variables.get(\"oldQrToken\")));",
+                  "const d = body.data || {};",
+                  "pm.collectionVariables.set(\"qrToken\", d.qrToken);",
+                  "pm.collectionVariables.set(\"shopCode\", d.shopCode);",
+                  "pm.test(\"QR image is a PNG\", () => pm.expect(d.qrImage).to.match(/^data:image\\/png;base64,/));",
+                  "pm.test(\"QR url uses the token\", () => pm.expect(d.qrUrl).to.include(d.qrToken));",
+                  "// Open the 'Visualize' tab in the response panel to see the QR. You can scan it from your screen.",
+                  "pm.visualizer.set(`<div style=\"text-align:center;font-family:sans-serif\"><h2>{{shopName}}</h2><img src=\"{{img}}\" width=\"320\"/><h3>Shop code: {{code}}</h3><p style=\"color:#777\">{{url}}</p><p>Requests {{state}}</p></div>`,",
+                  "    { img: d.qrImage, shopName: d.shopName, code: d.shopCode, url: d.qrUrl, state: d.qrActive ? 'ON' : 'PAUSED' });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "19 Customer - Scan OLD QR (expect QR_INVALID)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/resolveShopQr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resolveShopQr"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qrToken\": \"{{oldQrToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode is QR_INVALID\", () => pm.expect(body.errorCode).to.eql(\"QR_INVALID\"));",
+                  "pm.test(\"success is false\", () => pm.expect(body.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "/adduser",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/adduser",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adduser"
+              ]
+            },
+            "description": "Add a user directly",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"rahul@example.com\",\n  \"mobile\": \"9876543210\",\n  \"profile\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 User added",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/adduser",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "adduser"
+                  ]
+                },
+                "description": "Add a user directly",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"rahul@example.com\",\n  \"mobile\": \"9876543210\",\n  \"profile\": \"customer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"user_doc_id\",\n  \"message\": \"User added!\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/adduser",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "adduser"
+                  ]
+                },
+                "description": "Add a user directly",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"rahul@example.com\",\n  \"mobile\": \"9876543210\",\n  \"profile\": \"customer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getUsers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUsers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUsers"
+              ]
+            },
+            "description": "Get all users"
+          },
+          "response": [
+            {
+              "name": "200 Users fetched successfully",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getUsers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getUsers"
+                  ]
+                },
+                "description": "Get all users"
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"user_doc_id\",\n    \"name\": \"Rahul Kumar\",\n    \"email\": \"rahul@example.com\",\n    \"mobile\": \"9876543210\",\n    \"profile\": \"customer\"\n  }\n]"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getUsers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getUsers"
+                  ]
+                },
+                "description": "Get all users"
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "description": "Register a user",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"rahul@example.com\",\n  \"mobile\": \"9876543210\",\n  \"profile\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "register"
+                  ]
+                },
+                "description": "Register a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Rahul\",\n  \"email\": \"rahul@example.com\",\n  \"mobile\": \"9876543210\",\n  \"profile\": \"customer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login by email or mobile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emailOrMobile\": \"{{customerMobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Login by email or mobile",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"emailOrMobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getUserByMobileNo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserByMobileNo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserByMobileNo"
+              ]
+            },
+            "description": "Get a customer or shopkeeper by mobile number",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 User found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getUserByMobileNo",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getUserByMobileNo"
+                  ]
+                },
+                "description": "Get a customer or shopkeeper by mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User fetched successfully\",\n  \"user\": {\n    \"userId\": \"user_doc_id\",\n    \"name\": \"Rahul Kumar\",\n    \"email\": \"rahul@example.com\",\n    \"mobile\": \"9876543210\",\n    \"profile\": \"shopkeeper\"\n  }\n}"
+            },
+            {
+              "name": "400 Mobile number is not a valid 10-digit number",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getUserByMobileNo",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getUserByMobileNo"
+                  ]
+                },
+                "description": "Get a customer or shopkeeper by mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Enter a valid 10-digit mobile number\"\n}"
+            },
+            {
+              "name": "404 No user is registered with this mobile number",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getUserByMobileNo",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getUserByMobileNo"
+                  ]
+                },
+                "description": "Get a customer or shopkeeper by mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"User not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getUserByMobileNo",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getUserByMobileNo"
+                  ]
+                },
+                "description": "Get a customer or shopkeeper by mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/deleteAccount (preview)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": false,
+                "description": "Required: Firebase ID token of the user."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Preview or schedule deletion of the caller's account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "202 Deletion scheduled for 15 days from confirmation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "202",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": \"pending_deletion\",\n  \"message\": \"Account deletion is scheduled. The account will be permanently deleted after 15 days.\",\n  \"deletionRequestedAt\": \"2026-11-08T10:00:00.000Z\",\n  \"scheduledDeletionAt\": \"2026-11-23T10:00:00.000Z\",\n  \"references\": {\n    \"shops\": 1,\n    \"offers\": 2,\n    \"cashbackAsShopkeeper\": 4,\n    \"cashbackAsCustomer\": 3,\n    \"customerLinksAsShopkeeper\": 2,\n    \"customerLinksAsCustomer\": 1,\n    \"notificationLogs\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Invalid request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"userId is required\"\n}"
+            },
+            {
+              "name": "401 Missing, invalid, or expired Firebase ID token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"A Firebase ID token is required\"\n}"
+            },
+            {
+              "name": "403 The caller does not own this user account",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"You can only delete your own account\"\n}"
+            },
+            {
+              "name": "404 User not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"User not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/deleteAccount (confirm)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{idToken}}",
+                "type": "text",
+                "disabled": false,
+                "description": "Required: Firebase ID token of the user."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Preview or schedule deletion of the caller's account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "202 Deletion scheduled for 15 days from confirmation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "202",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": \"pending_deletion\",\n  \"message\": \"Account deletion is scheduled. The account will be permanently deleted after 15 days.\",\n  \"deletionRequestedAt\": \"2026-11-08T10:00:00.000Z\",\n  \"scheduledDeletionAt\": \"2026-11-23T10:00:00.000Z\",\n  \"references\": {\n    \"shops\": 1,\n    \"offers\": 2,\n    \"cashbackAsShopkeeper\": 4,\n    \"cashbackAsCustomer\": 3,\n    \"customerLinksAsShopkeeper\": 2,\n    \"customerLinksAsCustomer\": 1,\n    \"notificationLogs\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Invalid request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"userId is required\"\n}"
+            },
+            {
+              "name": "401 Missing, invalid, or expired Firebase ID token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "401",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"A Firebase ID token is required\"\n}"
+            },
+            {
+              "name": "403 The caller does not own this user account",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"You can only delete your own account\"\n}"
+            },
+            {
+              "name": "404 User not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"User not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{idToken}}",
+                    "type": "text",
+                    "disabled": false,
+                    "description": "Required: Firebase ID token of the user."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/deleteAccount",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deleteAccount"
+                  ]
+                },
+                "description": "Preview or schedule deletion of the caller's account",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"confirmDeletion\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shopkeepers",
+      "item": [
+        {
+          "name": "/adduserToShop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/adduserToShop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adduserToShop"
+              ]
+            },
+            "description": "Add/link customer to shopkeeper and create cashback entry",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"name\": \"Customer Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"customerEmail\": \"customer@example.com\",\n  \"cashback\": 50,\n  \"billAmount\": 1000,\n  \"issueCashback\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/adduserToShop",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "adduserToShop"
+                  ]
+                },
+                "description": "Add/link customer to shopkeeper and create cashback entry",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"name\": \"Customer Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"customerEmail\": \"customer@example.com\",\n  \"cashback\": 50,\n  \"billAmount\": 1000,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"All fields required\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/adduserToShop",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "adduserToShop"
+                  ]
+                },
+                "description": "Add/link customer to shopkeeper and create cashback entry",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"name\": \"Customer Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"customerEmail\": \"customer@example.com\",\n  \"cashback\": 50,\n  \"billAmount\": 1000,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/createShop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createShop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createShop"
+              ]
+            },
+            "description": "Create a shop",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopName\": \"My Store\",\n  \"ownerName\": \"Owner Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"category\": \"Grocery\",\n  \"address\": \"Main Road\",\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"pincode\": \"110001\",\n  \"gst\": \"GST123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Shop created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/createShop",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "createShop"
+                  ]
+                },
+                "description": "Create a shop",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopName\": \"My Store\",\n  \"ownerName\": \"Owner Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"category\": \"Grocery\",\n  \"address\": \"Main Road\",\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"pincode\": \"110001\",\n  \"gst\": \"GST123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "201",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Shop created successfully\",\n  \"shopId\": \"shop_doc_id\",\n  \"data\": {\n    \"shopkeeperId\": \"shopkeeper_doc_id\",\n    \"shopName\": \"My Store\",\n    \"ownerName\": \"Rahul Kumar\",\n    \"mobile\": \"9876543210\",\n    \"category\": \"Grocery\",\n    \"address\": \"Main Road\",\n    \"latitude\": 19.0765,\n    \"longitude\": 72.8777,\n    \"pincode\": \"110001\",\n    \"gst\": \"GST123\",\n    \"createdAt\": \"2026-11-08T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Missing required fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/createShop",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "createShop"
+                  ]
+                },
+                "description": "Create a shop",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopName\": \"My Store\",\n  \"ownerName\": \"Owner Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"category\": \"Grocery\",\n  \"address\": \"Main Road\",\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"pincode\": \"110001\",\n  \"gst\": \"GST123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Missing required fields\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/createShop",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "createShop"
+                  ]
+                },
+                "description": "Create a shop",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"shopName\": \"My Store\",\n  \"ownerName\": \"Owner Name\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"category\": \"Grocery\",\n  \"address\": \"Main Road\",\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"pincode\": \"110001\",\n  \"gst\": \"GST123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getShopsByUserId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getShopsByUserId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getShopsByUserId"
+              ]
+            },
+            "description": "Get shops by shopkeeper user ID",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Shops fetched",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getShopsByUserId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getShopsByUserId"
+                  ]
+                },
+                "description": "Get shops by shopkeeper user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Shops fetched successfully\",\n  \"count\": 1,\n  \"shops\": [\n    {\n      \"shopId\": \"shop_doc_id\",\n      \"shopkeeperId\": \"shopkeeper_doc_id\",\n      \"shopName\": \"My Store\",\n      \"ownerName\": \"Rahul Kumar\",\n      \"mobile\": \"9876543210\",\n      \"category\": \"Grocery\",\n      \"address\": \"Main Road\",\n      \"latitude\": 19.0765,\n      \"longitude\": 72.8777,\n      \"pincode\": \"110001\",\n      \"gst\": \"GST123\",\n      \"shopImageUrl\": null\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 shopkeeperId is required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getShopsByUserId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getShopsByUserId"
+                  ]
+                },
+                "description": "Get shops by shopkeeper user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"shopkeeperId is required\"\n}"
+            },
+            {
+              "name": "404 No shops found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getShopsByUserId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getShopsByUserId"
+                  ]
+                },
+                "description": "Get shops by shopkeeper user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No shops found for this user\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getShopsByUserId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getShopsByUserId"
+                  ]
+                },
+                "description": "Get shops by shopkeeper user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/uploadShopImage",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/uploadShopImage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploadShopImage"
+              ]
+            },
+            "description": "Upload or replace a shopkeeper's shop image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "shopkeeperId",
+                  "value": "{{shopkeeperId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pick a JPG, PNG, WEBP or GIF up to 5 MB"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 Shop image uploaded and URL saved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/uploadShopImage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "uploadShopImage"
+                  ]
+                },
+                "description": "Upload or replace a shopkeeper's shop image",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "shopkeeperId",
+                      "value": "{{shopkeeperId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": [],
+                      "description": "Pick a JPG, PNG, WEBP or GIF up to 5 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Shop image uploaded successfully\",\n  \"shopkeeperId\": \"shopkeeper_doc_id\",\n  \"shopImageUrl\": \"https://firebasestorage.googleapis.com/v0/b/example.appspot.com/o/shops%2Fshopkeeper_doc_id%2Fimage.jpg?alt=media&token=download-token\",\n  \"updatedShopCount\": 1\n}"
+            },
+            {
+              "name": "400 Missing fields or unsupported image type",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/uploadShopImage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "uploadShopImage"
+                  ]
+                },
+                "description": "Upload or replace a shopkeeper's shop image",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "shopkeeperId",
+                      "value": "{{shopkeeperId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": [],
+                      "description": "Pick a JPG, PNG, WEBP or GIF up to 5 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"shopkeeperId and image are required\"\n}"
+            },
+            {
+              "name": "404 Shopkeeper not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/uploadShopImage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "uploadShopImage"
+                  ]
+                },
+                "description": "Upload or replace a shopkeeper's shop image",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "shopkeeperId",
+                      "value": "{{shopkeeperId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": [],
+                      "description": "Pick a JPG, PNG, WEBP or GIF up to 5 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Shopkeeper not found\"\n}"
+            },
+            {
+              "name": "413 Image exceeds the 5 MB limit",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/uploadShopImage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "uploadShopImage"
+                  ]
+                },
+                "description": "Upload or replace a shopkeeper's shop image",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "shopkeeperId",
+                      "value": "{{shopkeeperId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": [],
+                      "description": "Pick a JPG, PNG, WEBP or GIF up to 5 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "413",
+              "code": 413,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"File too large\"\n}"
+            },
+            {
+              "name": "500 Server or Firebase Storage configuration error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/uploadShopImage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "uploadShopImage"
+                  ]
+                },
+                "description": "Upload or replace a shopkeeper's shop image",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "shopkeeperId",
+                      "value": "{{shopkeeperId}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": [],
+                      "description": "Pick a JPG, PNG, WEBP or GIF up to 5 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Firebase Storage bucket is not configured. Set FIREBASE_STORAGE_BUCKET.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getNearbyShops",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getNearbyShops",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getNearbyShops"
+              ]
+            },
+            "description": "Get shops near the user's current location with offers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"radiusKm\": 10,\n  \"limit\": 20,\n  \"category\": \"Grocery\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 latitude and longitude are required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getNearbyShops",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getNearbyShops"
+                  ]
+                },
+                "description": "Get shops near the user's current location with offers",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"radiusKm\": 10,\n  \"limit\": 20,\n  \"category\": \"Grocery\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"latitude and longitude are required\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getNearbyShops",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getNearbyShops"
+                  ]
+                },
+                "description": "Get shops near the user's current location with offers",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"latitude\": 19.0765,\n  \"longitude\": 72.8777,\n  \"radiusKm\": 10,\n  \"limit\": 20,\n  \"category\": \"Grocery\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/createOffer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createOffer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createOffer"
+              ]
+            },
+            "description": "Create an offer for a shopkeeper",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"title\": \"Weekend Offer\",\n  \"description\": \"10% off on grocery items\",\n  \"category\": \"Grocery\",\n  \"discountType\": \"PERCENT\",\n  \"discountValue\": 10,\n  \"minimumPurchase\": 500,\n  \"validFrom\": \"2026-10-04T00:00:00.000Z\",\n  \"validUntil\": \"2026-10-10T23:59:59.000Z\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Offer created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/createOffer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "createOffer"
+                  ]
+                },
+                "description": "Create an offer for a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"title\": \"Weekend Offer\",\n  \"description\": \"10% off on grocery items\",\n  \"category\": \"Grocery\",\n  \"discountType\": \"PERCENT\",\n  \"discountValue\": 10,\n  \"minimumPurchase\": 500,\n  \"validFrom\": \"2026-10-04T00:00:00.000Z\",\n  \"validUntil\": \"2026-10-10T23:59:59.000Z\",\n  \"isActive\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "201",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Offer created successfully\",\n  \"offerId\": \"offer_doc_id\",\n  \"offer\": {\n    \"offerId\": \"offer_doc_id\",\n    \"shopkeeperId\": \"shopkeeper_doc_id\",\n    \"title\": \"Weekend Offer\",\n    \"description\": \"10% off on grocery items\",\n    \"category\": \"Grocery\",\n    \"discountType\": \"PERCENT\",\n    \"discountValue\": 10,\n    \"minimumPurchase\": 500,\n    \"validFrom\": \"2026-11-08T10:00:00.000Z\",\n    \"validUntil\": \"2026-11-15T23:59:59.000Z\",\n    \"isActive\": true,\n    \"createdAt\": \"2026-11-08T10:00:00.000Z\",\n    \"updatedAt\": \"2026-11-08T10:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "400 shopkeeperId and title are required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/createOffer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "createOffer"
+                  ]
+                },
+                "description": "Create an offer for a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"title\": \"Weekend Offer\",\n  \"description\": \"10% off on grocery items\",\n  \"category\": \"Grocery\",\n  \"discountType\": \"PERCENT\",\n  \"discountValue\": 10,\n  \"minimumPurchase\": 500,\n  \"validFrom\": \"2026-10-04T00:00:00.000Z\",\n  \"validUntil\": \"2026-10-10T23:59:59.000Z\",\n  \"isActive\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"shopkeeperId and title are required\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/createOffer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "createOffer"
+                  ]
+                },
+                "description": "Create an offer for a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"title\": \"Weekend Offer\",\n  \"description\": \"10% off on grocery items\",\n  \"category\": \"Grocery\",\n  \"discountType\": \"PERCENT\",\n  \"discountValue\": 10,\n  \"minimumPurchase\": 500,\n  \"validFrom\": \"2026-10-04T00:00:00.000Z\",\n  \"validUntil\": \"2026-10-10T23:59:59.000Z\",\n  \"isActive\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getOffersByShopkeeperId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getOffersByShopkeeperId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getOffersByShopkeeperId"
+              ]
+            },
+            "description": "Get all offers for a shopkeeper",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Offers fetched",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getOffersByShopkeeperId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getOffersByShopkeeperId"
+                  ]
+                },
+                "description": "Get all offers for a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Offers fetched successfully\",\n  \"count\": 1,\n  \"offers\": [\n    {\n      \"offerId\": \"offer_doc_id\",\n      \"shopkeeperId\": \"shopkeeper_doc_id\",\n      \"shopName\": \"My Store\",\n      \"title\": \"Weekend Offer\",\n      \"description\": \"10% off on grocery items\",\n      \"category\": \"Grocery\",\n      \"discountType\": \"PERCENT\",\n      \"discountValue\": 10,\n      \"minimumPurchase\": 500,\n      \"isActive\": true,\n      \"createdAt\": \"2026-11-08T10:00:00.000Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 shopkeeperId is required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getOffersByShopkeeperId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getOffersByShopkeeperId"
+                  ]
+                },
+                "description": "Get all offers for a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"shopkeeperId is required\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getOffersByShopkeeperId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getOffersByShopkeeperId"
+                  ]
+                },
+                "description": "Get all offers for a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getAllOffers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getAllOffers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getAllOffers"
+              ]
+            },
+            "description": "Get all offers across all shopkeepers"
+          },
+          "response": [
+            {
+              "name": "200 All offers fetched",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getAllOffers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getAllOffers"
+                  ]
+                },
+                "description": "Get all offers across all shopkeepers"
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"All offers fetched successfully\",\n  \"count\": 1,\n  \"offers\": [\n    {\n      \"offerId\": \"offer_doc_id\",\n      \"shopkeeperId\": \"shopkeeper_doc_id\",\n      \"shopName\": \"My Store\",\n      \"title\": \"Weekend Offer\",\n      \"description\": \"10% off on grocery items\",\n      \"category\": \"Grocery\",\n      \"discountType\": \"PERCENT\",\n      \"discountValue\": 10,\n      \"minimumPurchase\": 500,\n      \"isActive\": true,\n      \"createdAt\": \"2026-11-08T10:00:00.000Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getAllOffers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getAllOffers"
+                  ]
+                },
+                "description": "Get all offers across all shopkeepers"
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getCustomerListByShopkeeperId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getCustomerListByShopkeeperId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getCustomerListByShopkeeperId"
+              ]
+            },
+            "description": "Get customers linked to a shopkeeper",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 shopkeeperId required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getCustomerListByShopkeeperId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getCustomerListByShopkeeperId"
+                  ]
+                },
+                "description": "Get customers linked to a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"shopkeeperId required\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getCustomerListByShopkeeperId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getCustomerListByShopkeeperId"
+                  ]
+                },
+                "description": "Get customers linked to a shopkeeper",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/updateCashbackToExistingCustomer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/updateCashbackToExistingCustomer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateCashbackToExistingCustomer"
+              ]
+            },
+            "description": "Update an existing cashback record",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"billAmount\": 1200,\n  \"cashback\": 60,\n  \"issueCashback\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Cashback updated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Update an existing cashback record",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"billAmount\": 1200,\n  \"cashback\": 60,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Cashback updated successfully\",\n  \"cashbackId\": \"cashback_doc_id\"\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Update an existing cashback record",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"billAmount\": 1200,\n  \"cashback\": 60,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"mobile and cashbackId are required\"\n}"
+            },
+            {
+              "name": "404 Not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Update an existing cashback record",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"billAmount\": 1200,\n  \"cashback\": 60,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Cashback record not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Update an existing cashback record",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"billAmount\": 1200,\n  \"cashback\": 60,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/addCashbackToExistingCustomer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/addCashbackToExistingCustomer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addCashbackToExistingCustomer"
+              ]
+            },
+            "description": "Add a new cashback entry to an existing linked customer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"billAmount\": 1000,\n  \"cashback\": 50,\n  \"issueCashback\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Cashback added",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Add a new cashback entry to an existing linked customer",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"billAmount\": 1000,\n  \"cashback\": 50,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Cashback added successfully\",\n  \"cashbackId\": \"cashback_doc_id\",\n  \"userId\": \"customer_doc_id\"\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Add a new cashback entry to an existing linked customer",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"billAmount\": 1000,\n  \"cashback\": 50,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"shopkeeperId, mobile, billAmount and cashback are required\"\n}"
+            },
+            {
+              "name": "404 Customer not registered",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Add a new cashback entry to an existing linked customer",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"billAmount\": 1000,\n  \"cashback\": 50,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Customer not registered\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/addCashbackToExistingCustomer",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "addCashbackToExistingCustomer"
+                  ]
+                },
+                "description": "Add a new cashback entry to an existing linked customer",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"shopkeeperId\": \"{{shopkeeperId}}\",\n  \"mobile\": \"{{customerMobile}}\",\n  \"billAmount\": 1000,\n  \"cashback\": 50,\n  \"issueCashback\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/redeemCashback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/redeemCashback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "redeemCashback"
+              ]
+            },
+            "description": "Send cashback redeem request notification",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerMobile\": \"{{customerMobile}}\",\n  \"redeemAmount\": 25,\n  \"cashbackId\": \"{{cashbackId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Redeem notification sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/redeemCashback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "redeemCashback"
+                  ]
+                },
+                "description": "Send cashback redeem request notification",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerMobile\": \"{{customerMobile}}\",\n  \"redeemAmount\": 25,\n  \"cashbackId\": \"{{cashbackId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Cashback redeem request notification send successfully\",\n  \"cashbackId\": \"cashback_doc_id\"\n}"
+            },
+            {
+              "name": "400 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/redeemCashback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "redeemCashback"
+                  ]
+                },
+                "description": "Send cashback redeem request notification",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerMobile\": \"{{customerMobile}}\",\n  \"redeemAmount\": 25,\n  \"cashbackId\": \"{{cashbackId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"customerMobile and cashbackId are required\"\n}"
+            },
+            {
+              "name": "404 Not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/redeemCashback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "redeemCashback"
+                  ]
+                },
+                "description": "Send cashback redeem request notification",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerMobile\": \"{{customerMobile}}\",\n  \"redeemAmount\": 25,\n  \"cashbackId\": \"{{cashbackId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Cashback record not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/redeemCashback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "redeemCashback"
+                  ]
+                },
+                "description": "Send cashback redeem request notification",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerMobile\": \"{{customerMobile}}\",\n  \"redeemAmount\": 25,\n  \"cashbackId\": \"{{cashbackId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/updateRedeemStatus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/updateRedeemStatus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateRedeemStatus"
+              ]
+            },
+            "description": "Approve or reject cashback redeem request",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"action\": \"APPROVED\",\n  \"redeemAmount\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 cashbackId and action are required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateRedeemStatus",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateRedeemStatus"
+                  ]
+                },
+                "description": "Approve or reject cashback redeem request",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"action\": \"APPROVED\",\n  \"redeemAmount\": 25\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"cashbackId and action are required\"\n}"
+            },
+            {
+              "name": "404 Cashback not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateRedeemStatus",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateRedeemStatus"
+                  ]
+                },
+                "description": "Approve or reject cashback redeem request",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"action\": \"APPROVED\",\n  \"redeemAmount\": 25\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Cashback not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/updateRedeemStatus",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "updateRedeemStatus"
+                  ]
+                },
+                "description": "Approve or reject cashback redeem request",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cashbackId\": \"{{cashbackId}}\",\n  \"action\": \"APPROVED\",\n  \"redeemAmount\": 25\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "/getCustCashbackListById",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getCustCashbackListById",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getCustCashbackListById"
+              ]
+            },
+            "description": "Get customer cashback details by mobile or user ID",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"userId\": \"{{customerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 userId or mobile is required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getCustCashbackListById",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getCustCashbackListById"
+                  ]
+                },
+                "description": "Get customer cashback details by mobile or user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"userId\": \"{{customerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"userId or mobile is required\"\n}"
+            },
+            {
+              "name": "404 Customer not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getCustCashbackListById",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getCustCashbackListById"
+                  ]
+                },
+                "description": "Get customer cashback details by mobile or user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"userId\": \"{{customerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Customer not found\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getCustCashbackListById",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getCustCashbackListById"
+                  ]
+                },
+                "description": "Get customer cashback details by mobile or user ID",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"userId\": \"{{customerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/getCustomerByMobileNo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getCustomerByMobileNo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getCustomerByMobileNo"
+              ]
+            },
+            "description": "Search customers by full or partial mobile number",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/getCustomerByMobileNo",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "getCustomerByMobileNo"
+                  ]
+                },
+                "description": "Search customers by full or partial mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Server error\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OTP",
+      "item": [
+        {
+          "name": "/send-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/send-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "send-otp"
+              ]
+            },
+            "description": "Send OTP to mobile number",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Invalid mobile",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/send-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "send-otp"
+                  ]
+                },
+                "description": "Send OTP to mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Enter valid 10-digit mobile number\"\n}"
+            },
+            {
+              "name": "500 Failed to send OTP",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/send-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "send-otp"
+                  ]
+                },
+                "description": "Send OTP to mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Failed to send OTP. Please try again.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/verify-otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verify-otp"
+              ]
+            },
+            "description": "Verify OTP for mobile number",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Invalid OTP, expired OTP, or verification failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "verify-otp"
+                  ]
+                },
+                "description": "Verify OTP for mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"otp\": \"123456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Enter valid 6-digit OTP\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "verify-otp"
+                  ]
+                },
+                "description": "Verify OTP for mobile number",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobile\": \"{{customerMobile}}\",\n  \"otp\": \"123456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Failed to verify OTP. Please try again.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "/save-fcm-token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/save-fcm-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "save-fcm-token"
+              ]
+            },
+            "description": "Save Firebase Cloud Messaging token for a user",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"fcmToken\": \"firebase_device_token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 FCM token saved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/save-fcm-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "save-fcm-token"
+                  ]
+                },
+                "description": "Save Firebase Cloud Messaging token for a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"fcmToken\": \"firebase_device_token\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"FCM token saved successfully\"\n}"
+            },
+            {
+              "name": "400 userId and fcmToken are required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/save-fcm-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "save-fcm-token"
+                  ]
+                },
+                "description": "Save Firebase Cloud Messaging token for a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"fcmToken\": \"firebase_device_token\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"userId and fcmToken are required\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/save-fcm-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "save-fcm-token"
+                  ]
+                },
+                "description": "Save Firebase Cloud Messaging token for a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"fcmToken\": \"firebase_device_token\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Failed to save FCM token\",\n  \"error\": \"Example error details\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "/send-push-notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/send-push-notification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "send-push-notification"
+              ]
+            },
+            "description": "Send a Firebase push notification to a user",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"title\": \"Cashback received\",\n  \"body\": \"You received Rs. 50 cashback.\",\n  \"data\": {\n    \"type\": \"CASHBACK_RECEIVED\",\n    \"cashbackId\": \"{{cashbackId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Notification sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/send-push-notification",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "send-push-notification"
+                  ]
+                },
+                "description": "Send a Firebase push notification to a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"title\": \"Cashback received\",\n  \"body\": \"You received Rs. 50 cashback.\",\n  \"data\": {\n    \"type\": \"CASHBACK_RECEIVED\",\n    \"cashbackId\": \"{{cashbackId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "200",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"successCount\": 1,\n  \"failureCount\": 0\n}"
+            },
+            {
+              "name": "400 Missing fields or no FCM token found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/send-push-notification",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "send-push-notification"
+                  ]
+                },
+                "description": "Send a Firebase push notification to a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"title\": \"Cashback received\",\n  \"body\": \"You received Rs. 50 cashback.\",\n  \"data\": {\n    \"type\": \"CASHBACK_RECEIVED\",\n    \"cashbackId\": \"{{cashbackId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "400",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"No FCM token found for user\"\n}"
+            },
+            {
+              "name": "500 Server error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/send-push-notification",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "send-push-notification"
+                  ]
+                },
+                "description": "Send a Firebase push notification to a user",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"title\": \"Cashback received\",\n  \"body\": \"You received Rs. 50 cashback.\",\n  \"data\": {\n    \"type\": \"CASHBACK_RECEIVED\",\n    \"cashbackId\": \"{{cashbackId}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "500",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Failed to send notification\",\n  \"error\": \"Example error details\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No server error (5xx)\", () => pm.expect(pm.response.code).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "shopkeeperId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "shopId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerMobile",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qrToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "shopCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "oldQrToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "requestId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cashbackId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
