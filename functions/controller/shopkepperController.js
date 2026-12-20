@@ -7,6 +7,7 @@ const {
     sendRedeemStatusNotification
 } = require("../services/firebaseNotificationService");
 const { logError } = require("../services/loggerService");
+const { haversineDistanceKm } = require("../utils/geo");
 const axios = require("axios");
 const admin = require("firebase-admin");
 const { randomUUID } = require("crypto");
@@ -342,26 +343,6 @@ const toNumber = (value) => {
 
     const numberValue = Number(value);
     return Number.isFinite(numberValue) ? numberValue : null;
-};
-
-const haversineDistanceKm = (lat1, lon1, lat2, lon2) => {
-    if (lat1 === null || lon1 === null || lat2 === null || lon2 === null) {
-        return null;
-    }
-
-    const toRadians = (degree) => (degree * Math.PI) / 180;
-    const earthRadiusKm = 6371;
-
-    const dLat = toRadians(lat2 - lat1);
-    const dLon = toRadians(lon2 - lon1);
-
-    const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return earthRadiusKm * c;
 };
 
 const getShopOffers = async (shopData, shopId) => {
@@ -937,101 +918,6 @@ exports.addCashbackToExistingCustomer = async (req, res) => {
         });
     }
 };
-
-
-
-// exports.redeemCashbackToExistingCustomer = async (req, res) => {
-//     try {
-
-        const {
-            customerMobile,
-            redeemAmount,
-            cashbackId,
-
-//         } = req.body;
-
-//         if (!customerMobile || !cashbackId) {
-//             return res.status(400).json({
-//                 message: "customerMobile and cashbackId are required"
-//             });
-//         }
-
-//         // 1️⃣ Find user by customerMobile
-//         const userRef = await db.collection("users")
-//             .where("mobile", "==", customerMobile)
-//             .get();
-
-        if (userRef.empty) {
-            return res.status(404).json({
-                message: "User not registered"
-            }); 
-        }
-
-//         const userDoc = userRef.docs[0];
-//         const userId = userDoc.id;
-//         const userData = userDoc.data();
-
-//         console.log("userData", userId)
-
-//         // 2️⃣ Ensure customer profile
-//         if (userData.profile !== "customer") {
-//             return res.status(400).json({
-//                 message: "This user is not a customer"
-//             });
-//         }
-
-//         // 3️⃣ Fetch existing cashback by cashbackId
-//         const cashbackRef = db.collection("cashbacks").doc(cashbackId);
-//         const cashbackDoc = await cashbackRef.get();
-
-//         if (!cashbackDoc.exists) {
-//             return res.status(404).json({
-//                 message: "Cashback record not found"
-//             });
-//         }
-
-//         const cashbackData = cashbackDoc.data();
-
-         const url = " http://72.62.195.21:8000";
-
-
-
-       // const url = "http://localhost:8000"
-
-        await axios.post(`${url}/send-notification`, {
-            userId,
-            notificationId: cashbackId,
-            redeemAmount: redeemAmount,
-            message: `Shopkeeper wants to redeem ₹${redeemAmount}. Approve?`
-        });
-
-//         await axios.post(`${url}/send-notification`, {
-//             userId,
-//             notificationId: cashbackId,
-//             message: `Shopkeeper wants to redeem ₹${billAmount}. Approve?`
-//         });
-
-
-//         return res.status(200).json({
-//             message: "Cashback redeem request notification send successfully",
-//             cashbackId,
-//             customerResponse: res?.data
-//         });
-
-//     } catch (error) {
-//         console.error(error);
-//         return res.status(500).json({
-//             message: "Server error",
-//             error: error.message
-//         });
-//     }
-
-// };
-
-
-
-// POST /redeem-response
-
 
 
 

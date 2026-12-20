@@ -34,6 +34,10 @@
     },
     {
       "name": "Notifications"
+    },
+    {
+      "name": "QR Cashback Requests",
+      "description": "Shop QR codes and customer cashback requests. All responses use {success, data, message, errorCode, timestamp}. Bearer token is verified when sent, and required when the server sets QR_API_AUTH_REQUIRED=true."
     }
   ],
   "paths": {
@@ -2192,6 +2196,306 @@
           }
         }
       }
+    },
+    "/generateShopQr": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Shopkeeper: get the shop's QR (or create a new one)",
+        "description": "Returns the existing QR when regenerate=false (calling again never changes it). regenerate=true creates a new token AND shop code; the old printed QR and old code stop working immediately. The QR encodes QR_BASE_URL + token (default cashbackapp://shop/<token>).",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["shopkeeperId", "shopId"],
+                "properties": {
+                  "shopkeeperId": { "type": "string" },
+                  "shopId": { "type": "string" },
+                  "regenerate": { "type": "boolean", "default": false }
+                }
+              },
+              "example": { "shopkeeperId": "5ZYHdMVR7tOjisBKgGuM", "shopId": "abc123", "regenerate": false }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "QR ready",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StandardResponse" },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "shopId": "abc123",
+                    "shopName": "Sharma General Store",
+                    "qrToken": "7f3c9a1e-4b2d-4c8e-9f1a-2e6b5d8c1b21",
+                    "shopCode": "TKK-7F3K9P",
+                    "qrUrl": "cashbackapp://shop/7f3c9a1e-4b2d-4c8e-9f1a-2e6b5d8c1b21",
+                    "qrImage": "data:image/png;base64,iVBORw0KGgo...",
+                    "qrActive": true
+                  },
+                  "message": "QR ready",
+                  "errorCode": null,
+                  "timestamp": "2026-12-20T10:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": { "description": "INVALID_INPUT", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "403": { "description": "NOT_YOUR_SHOP", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "404": { "description": "SHOP_NOT_FOUND", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
+    },
+    "/setShopQrStatus": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Shopkeeper: pause or resume cashback requests",
+        "description": "The printed QR stays the same. While paused, scans return QR_PAUSED.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["shopkeeperId", "shopId", "qrActive"],
+                "properties": {
+                  "shopkeeperId": { "type": "string" },
+                  "shopId": { "type": "string" },
+                  "qrActive": { "type": "boolean" }
+                }
+              },
+              "example": { "shopkeeperId": "5ZYHdMVR7tOjisBKgGuM", "shopId": "abc123", "qrActive": false }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Same data as /generateShopQr with the new qrActive", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardResponse" } } } },
+          "403": { "description": "NOT_YOUR_SHOP", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "404": { "description": "SHOP_NOT_FOUND or QR_NOT_GENERATED", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
+    },
+    "/resolveShopQr": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Customer: which shop does this scanned QR belong to?",
+        "description": "Send only the token part of cashbackapp://shop/<token>. Public endpoint (the QR is printed in the shop).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "required": ["qrToken"], "properties": { "qrToken": { "type": "string" } } },
+              "example": { "qrToken": "7f3c9a1e-4b2d-4c8e-9f1a-2e6b5d8c1b21" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shop found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StandardResponse" },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "shopId": "abc123",
+                    "shopkeeperId": "5ZYHdMVR7tOjisBKgGuM",
+                    "shopName": "Sharma General Store",
+                    "address": "Main Market Road, Mumbai",
+                    "shopImageUrl": "https://firebasestorage.googleapis.com/...",
+                    "qrToken": "7f3c9a1e-4b2d-4c8e-9f1a-2e6b5d8c1b21"
+                  },
+                  "message": "Shop found",
+                  "errorCode": null,
+                  "timestamp": "2026-12-20T10:30:00.000Z"
+                }
+              }
+            }
+          },
+          "404": { "description": "QR_INVALID (unknown or replaced QR)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "409": { "description": "QR_PAUSED", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
+    },
+    "/resolveShopCode": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Customer: which shop does this typed shop code belong to?",
+        "description": "Fallback when the camera cannot read the QR. Spaces and lower case are accepted. Returns the same data as /resolveShopQr.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "required": ["shopCode"], "properties": { "shopCode": { "type": "string" } } },
+              "example": { "shopCode": "TKK-7F3K9P" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Shop found (same data as /resolveShopQr)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardResponse" } } } },
+          "404": { "description": "SHOP_CODE_INVALID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "409": { "description": "QR_PAUSED", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
+    },
+    "/createCashbackRequest": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Customer: send a bill to the shopkeeper for cashback",
+        "description": "The shop and shopkeeper are taken from the QR token on the server. One pending request per customer per shop; daily limit per customer (default 10). Location is optional; when sent, the shopkeeper sees outsideShop=true if the customer is farther than 300 m. Pending requests expire after 24 h. Sends FCM type CASHBACK_REQUEST to the shopkeeper.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["customerId", "qrToken", "billAmount"],
+                "properties": {
+                  "customerId": { "type": "string" },
+                  "qrToken": { "type": "string" },
+                  "billAmount": { "type": "number", "minimum": 0.01, "maximum": 1000000 },
+                  "billNumber": { "type": "string", "maxLength": 30 },
+                  "note": { "type": "string", "maxLength": 200 },
+                  "latitude": { "type": "number" },
+                  "longitude": { "type": "number" }
+                }
+              },
+              "example": {
+                "customerId": "vOiA8xpDZuIKb7ieX1YF",
+                "qrToken": "7f3c9a1e-4b2d-4c8e-9f1a-2e6b5d8c1b21",
+                "billAmount": 850,
+                "billNumber": "1123",
+                "note": "",
+                "latitude": 19.0765,
+                "longitude": 72.8777
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Request created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StandardResponse" },
+                "example": { "success": true, "data": { "requestId": "req_901", "status": "PENDING" }, "message": "Request sent. You will get a notification when the shopkeeper responds.", "errorCode": null, "timestamp": "2026-12-20T10:31:00.000Z" }
+              }
+            }
+          },
+          "400": { "description": "INVALID_INPUT, INVALID_AMOUNT or OWN_SHOP", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "403": { "description": "NOT_A_CUSTOMER or ACCOUNT_PENDING_DELETION", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "404": { "description": "QR_INVALID or USER_NOT_FOUND", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "409": { "description": "REQUEST_ALREADY_PENDING or QR_PAUSED", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "429": { "description": "DAILY_LIMIT_REACHED", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
+    },
+    "/getCashbackRequests": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Shopkeeper inbox or customer's own requests",
+        "description": "Send shopkeeperId OR customerId (not both). Newest first, max 100. outsideShop is only returned to the shopkeeper. createdAtText is ready to display (Indian time).",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shopkeeperId": { "type": "string" },
+                  "customerId": { "type": "string" },
+                  "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] }
+                }
+              },
+              "example": { "shopkeeperId": "5ZYHdMVR7tOjisBKgGuM", "status": "PENDING" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Requests fetched",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StandardResponse" },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "requests": [
+                      {
+                        "requestId": "req_901",
+                        "customerName": "Ravi Kumar",
+                        "customerMobile": "9876543210",
+                        "shopId": "abc123",
+                        "shopName": "Sharma General Store",
+                        "billAmount": 850,
+                        "billNumber": "1123",
+                        "note": "",
+                        "status": "PENDING",
+                        "cashback": null,
+                        "outsideShop": false,
+                        "createdAt": "2026-12-20T11:00:00.000Z",
+                        "createdAtText": "20 Dec 2026, 4:30 pm"
+                      }
+                    ]
+                  },
+                  "message": "Requests fetched",
+                  "errorCode": null,
+                  "timestamp": "2026-12-20T11:05:00.000Z"
+                }
+              }
+            }
+          },
+          "400": { "description": "INVALID_INPUT", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
+    },
+    "/respondCashbackRequest": {
+      "post": {
+        "tags": ["QR Cashback Requests"],
+        "summary": "Shopkeeper: approve (with cashback amount) or reject a request",
+        "description": "APPROVED creates a normal cashbacks entry and links the customer to the shopkeeper (same as /addCashbackToExistingCustomer), then sends FCM CASHBACK_RECEIVED. REJECTED sends FCM CASHBACK_REQUEST_REJECTED. Cashback must be > 0 and <= billAmount.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["requestId", "shopkeeperId", "action"],
+                "properties": {
+                  "requestId": { "type": "string" },
+                  "shopkeeperId": { "type": "string" },
+                  "action": { "type": "string", "enum": ["APPROVED", "REJECTED"] },
+                  "cashback": { "type": "number", "description": "Required when action is APPROVED" }
+                }
+              },
+              "example": { "requestId": "req_901", "shopkeeperId": "5ZYHdMVR7tOjisBKgGuM", "action": "APPROVED", "cashback": 50 }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StandardResponse" },
+                "example": { "success": true, "data": { "requestId": "req_901", "status": "APPROVED", "cashbackId": "cb_123" }, "message": "Cashback approved. The customer has been notified.", "errorCode": null, "timestamp": "2026-12-20T11:10:00.000Z" }
+              }
+            }
+          },
+          "400": { "description": "INVALID_INPUT or INVALID_AMOUNT", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "403": { "description": "NOT_YOUR_REQUEST", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "404": { "description": "REQUEST_NOT_FOUND", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } },
+          "409": { "description": "REQUEST_ALREADY_HANDLED (already decided or expired)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardError" } } } }
+        }
+      }
     }
   },
   "components": {
@@ -2203,6 +2507,29 @@
       }
     },
     "schemas": {
+      "StandardResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": { "type": "object", "nullable": true, "additionalProperties": true },
+          "message": { "type": "string", "description": "Friendly text, safe to show to the user" },
+          "errorCode": { "type": "string", "nullable": true },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "StandardError": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "data": { "type": "object", "nullable": true, "example": null },
+          "message": { "type": "string" },
+          "errorCode": {
+            "type": "string",
+            "enum": ["INVALID_INPUT", "INVALID_AMOUNT", "QR_INVALID", "QR_PAUSED", "QR_NOT_GENERATED", "SHOP_CODE_INVALID", "SHOP_NOT_FOUND", "NOT_YOUR_SHOP", "USER_NOT_FOUND", "NOT_A_CUSTOMER", "ACCOUNT_PENDING_DELETION", "OWN_SHOP", "REQUEST_ALREADY_PENDING", "DAILY_LIMIT_REACHED", "REQUEST_NOT_FOUND", "NOT_YOUR_REQUEST", "REQUEST_ALREADY_HANDLED", "AUTH_REQUIRED", "AUTH_INVALID", "FORBIDDEN", "SERVER_ERROR"]
+          },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
       "RegisterRequest": {
         "type": "object",
         "required": ["name","email","mobile","profile"],

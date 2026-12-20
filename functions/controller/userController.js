@@ -3,6 +3,7 @@ const admin = require("firebase-admin");
 const { encrypt, decrypt } = require("../encryption/crypto");
 const { logError } = require("../services/loggerService");
 const { getAccountReferences } = require("../services/accountDeletionService");
+const { tokenOwnsUser } = require("../middleware/firebaseAuth");
 const DELETION_GRACE_PERIOD_DAYS = 15;
 
 const logControllerError = (source, error, req) => {
@@ -233,27 +234,6 @@ exports.getUserByMobileNo = async (req, res) => {
         logControllerError("getUserByMobileNo failed", error, req);
         return res.status(500).json({ message: "Server error" });
     }
-};
-
-const normalizePhone = value => String(value || "").replace(/\D/g, "");
-
-const tokenOwnsUser = (decodedToken, userId, userData) => {
-    if (decodedToken.uid === userId || userData.authUid === decodedToken.uid) {
-        return true;
-    }
-
-    if (
-        decodedToken.email_verified === true
-        && decodedToken.email
-        && String(userData.email || "").toLowerCase() === decodedToken.email.toLowerCase()
-    ) {
-        return true;
-    }
-
-    return Boolean(
-        decodedToken.phone_number
-        && normalizePhone(userData.mobile) === normalizePhone(decodedToken.phone_number)
-    );
 };
 
 exports.deleteAccount = async (req, res) => {

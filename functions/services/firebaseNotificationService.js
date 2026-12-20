@@ -202,3 +202,30 @@ exports.sendRedeemStatusNotification = async ({ userId, cashbackId, action, rede
         }
     });
 };
+
+/** To the shopkeeper: a customer scanned the shop QR and sent a request. */
+exports.sendCashbackRequestNotification = async ({ shopkeeperId, requestId, customerName, billAmount }) => {
+    return exports.sendPushNotification({
+        userId: shopkeeperId,
+        title: "New cashback request",
+        body: `${customerName || "A customer"} sent a cashback request for a bill of Rs. ${billAmount}.`,
+        data: {
+            type: "CASHBACK_REQUEST",
+            requestId,
+            billAmount
+        }
+    });
+};
+
+/** To the customer: the shopkeeper rejected their QR cashback request. */
+exports.sendCashbackRequestRejectedNotification = async ({ customerId, requestId, shopName }) => {
+    return exports.sendPushNotification({
+        userId: customerId,
+        title: "Cashback request rejected",
+        body: `${shopName || "The shop"} rejected your cashback request.`,
+        data: {
+            type: "CASHBACK_REQUEST_REJECTED",
+            requestId
+        }
+    });
+};

@@ -9,7 +9,10 @@ const getAccountReferences = async userId => {
         cashbackAsShopkeeper,
         cashbackAsCustomer,
         notificationLogs,
-        customerLinks
+        customerLinks,
+        shopQrCodes,
+        cashbackRequestsAsShopkeeper,
+        cashbackRequestsAsCustomer
     ] = await Promise.all([
         db.collection("shops").where("shopkeeperId", "==", userId).get(),
         db.collection("offers").where("shopkeeperId", "==", userId).get(),
@@ -17,7 +20,10 @@ const getAccountReferences = async userId => {
         db.collection("cashbacks").where("shopkeeperId", "==", userId).get(),
         db.collection("cashbacks").where("userId", "==", userId).get(),
         db.collection("notifications").where("userId", "==", userId).get(),
-        db.collectionGroup("customers").get()
+        db.collectionGroup("customers").get(),
+        db.collection("shopQr").where("shopkeeperId", "==", userId).get(),
+        db.collection("cashbackRequests").where("shopkeeperId", "==", userId).get(),
+        db.collection("cashbackRequests").where("customerId", "==", userId).get()
     ]);
 
     const customerLinksAsCustomer = customerLinks.docs.filter(doc => doc.id === userId).length;
@@ -32,7 +38,10 @@ const getAccountReferences = async userId => {
         cashbackAsCustomer: cashbackAsCustomer.size,
         customerLinksAsShopkeeper,
         customerLinksAsCustomer,
-        notificationLogs: notificationLogs.size
+        notificationLogs: notificationLogs.size,
+        shopQrCodes: shopQrCodes.size,
+        cashbackRequestsAsShopkeeper: cashbackRequestsAsShopkeeper.size,
+        cashbackRequestsAsCustomer: cashbackRequestsAsCustomer.size
     };
 
     return {

@@ -1,4 +1,5 @@
 //require("dotenv").config();
+const functions = require("firebase-functions");
 const express = require("express");
 const admin = require("firebase-admin");
 const cors = require("cors");
@@ -68,6 +69,12 @@ app.use("/", otpRoute)
 
 const notificationRoute = require("./routes/notificationRoute")
 app.use("/", notificationRoute)
+
+const shopQrRoute = require("./routes/shopQrRoute")
+app.use("/", shopQrRoute)
+
+const cashbackRequestRoute = require("./routes/cashbackRequestRoute")
+app.use("/", cashbackRequestRoute)
 
 app.use((err, req, res, next) => {
     logError("Unhandled Express error", err, {
