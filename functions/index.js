@@ -2,10 +2,28 @@
 const express = require("express");
 const admin = require("firebase-admin");
 const cors = require("cors");
+const path = require("path");
+const activityLogger = require("./middleware/activityLogger");
+const { logActivity, logError } = require("./services/loggerService");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { purgeExpiredAccounts } = require("./services/accountDeletionService");
 
 const app = express();
 app.use(express.json());
 app.use(cors());
+app.use(activityLogger);
+
+app.get("/swagger.json", (req, res) => {
+    res.sendFile(path.join(__dirname, "docs", "swagger.json"));
+});
+
+app.get("/api-docs", (req, res) => {
+    res.sendFile(path.join(__dirname, "docs", "swagger.html"));
+});
+
+// Local browser test utilities, including the FCM service worker.
+// These must be served over HTTP(S); opening the HTML file directly will not work.
+app.use("/test", express.static(path.join(__dirname, "docs")));
 
 // initialize firebase admin
 //const serviceAccount = require("./serviceAccountKey.json");
@@ -45,13 +63,58 @@ app.use("/", shopkeeperRoute);
 const customerRoute = require("./routes/customerRoute")
 app.use("/", customerRoute)
 
+const otpRoute = require("./routes/otpRoute")
+app.use("/", otpRoute)
 
-const PORT = 5001;
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+const notificationRoute = require("./routes/notificationRoute")
+app.use("/", notificationRoute)
+
+app.use((err, req, res, next) => {
+    logError("Unhandled Express error", err, {
+        type: "EXPRESS_ERROR",
+        method: req.method,
+        url: req.originalUrl,
+        userId: req.body?.userId || req.body?.shopkeeperId || null,
+        mobile: req.body?.mobile || req.body?.customerMobile || null,
+        body: req.body
+    });
+
+    res.status(500).json({
+        success: false,
+        message: "Internal server error"
+    });
 });
 
 
+exports.api = functions.https.onRequest(app);
 
+exports.purgeExpiredAccounts = onSchedule("every 24 hours", async () => {
+    const deletedCount = await purgeExpiredAccounts();
+    logActivity("Expired accounts purged", {
+        type: "ACCOUNT_DELETION",
+        deletedCount
+    });
+});
 
-// exports.api = functions.https.onRequest(app);
+if (require.main === module) {
+    const PORT = 5001;
+    app.listen(PORT, () => {
+        logActivity("Server started", {
+            type: "SERVER",
+            port: PORT
+        });
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+process.on("unhandledRejection", reason => {
+    logError("Unhandled promise rejection", reason instanceof Error ? reason : new Error(String(reason)), {
+        type: "UNHANDLED_REJECTION"
+    });
+});
+
+process.on("uncaughtException", error => {
+    logError("Uncaught exception", error, {
+        type: "UNCAUGHT_EXCEPTION"
+    });
+    console.error(error);
+});

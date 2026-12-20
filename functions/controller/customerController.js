@@ -1,6 +1,16 @@
 const db = require("../config/firebase");
 const { encrypt, decrypt } = require("../encryption/crypto");
 const { sendInviteEmail } = require("../services/emailService");
+const { logError } = require("../services/loggerService");
+
+const logControllerError = (source, error, req) => {
+    logError(source, error, {
+        type: "CONTROLLER_ERROR",
+        userId: req.body?.userId || null,
+        mobile: req.body?.mobile || null,
+        body: req.body
+    });
+};
 
 
 exports.getCustomerCashbackDetails = async (req, res) => {
@@ -47,15 +57,22 @@ exports.getCustomerCashbackDetails = async (req, res) => {
 
         for (let doc of cashbackSnap.docs) {
             const data = doc.data();
-            const { shopkeeperId, cashback, billAmount, date, cashbackid } = data;
-
+            const cashbackid = doc.id;
+            const { shopkeeperId, cashback, billAmount, date , redeemcashback,issueCashback, redeemStatus} = data;
+ console.log("cashback data----->>>", data);    
             if (!shopMap[shopkeeperId]) {
-                // fetch shopkeeper profile once
-                const shopDoc = await db.collection("users").doc(shopkeeperId).get();
+                const shopSnap = await db.collection("shops")
+                    .where("shopkeeperId", "==", shopkeeperId)
+                    .limit(1)
+                    .get();
+
+                const shopData = !shopSnap.empty ? shopSnap.docs[0].data() : null;
+                const shopkeeperDoc = await db.collection("users").doc(shopkeeperId).get();
 
                 shopMap[shopkeeperId] = {
                     shopkeeperId,
-                    shopName: shopDoc.exists ? shopDoc.data().shopName || null : null,
+                    shopId: !shopSnap.empty ? shopSnap.docs[0].id : null,
+                    shopName: shopData?.shopName || shopkeeperDoc.data()?.shopName || shopkeeperDoc.data()?.name || "CashBack Partner",
                     totalCashback: 0,
                     cashbackHistory: []
                 };
@@ -63,12 +80,16 @@ exports.getCustomerCashbackDetails = async (req, res) => {
 
             shopMap[shopkeeperId].totalCashback += cashback || 0;
             shopMap[shopkeeperId].cashbackHistory.push({
-                billAmount : billAmount || null,
+                billAmount: billAmount || null,
                 cashback,
                 cashbackid,
+                shopName: shopMap[shopkeeperId].shopName,
                 date: date.toDate().toLocaleString("en-IN", {
                     timeZone: "Asia/Kolkata"
-                }).toString()
+                }).toString(),
+                redeemcashback: redeemcashback || false,
+                issueCashback: issueCashback || false,
+                redeemStatus : redeemStatus
             });
         }
 
@@ -80,9 +101,103 @@ exports.getCustomerCashbackDetails = async (req, res) => {
 
     } catch (error) {
         console.error(error);
+        logControllerError("getCustomerCashbackDetails failed", error, req);
         return res.status(500).json({
             message: "Server error",
             error: error.message
         });
     }
 };
+
+
+
+exports.getCustomerByMobileNo = async (req, res) => {
+    try {
+        const { mobile } = req.body;
+        if (!mobile) {
+            return res.status(200).json({ message: "Mobile number is required" });
+        }
+
+        const normalizedMobile = String(mobile).replace(/\D/g, "");
+
+        if (normalizedMobile.length < 3) {
+            return res.status(200).json({
+                message: "Enter at least 3 digits to search customers",
+                customer: null,
+                customers: []
+            });
+        }
+
+        const normalizeDigits = value => String(value || "").replace(/\D/g, "");
+        const customerById = new Map();
+
+        const addCustomerDocs = snapshot => {
+            snapshot.docs.forEach(doc => {
+                const data = doc.data();
+
+                if (data.profile === "customer") {
+                    customerById.set(doc.id, {
+                        id: doc.id,
+                        ...data
+                    });
+                }
+            });
+        };
+
+        const exactStringSnap = await db.collection("users")
+            .where("mobile", "==", normalizedMobile)
+            .where("profile", "==", "customer")
+            .limit(10)
+            .get();
+
+        addCustomerDocs(exactStringSnap);
+
+        const exactNumber = Number(normalizedMobile);
+        if (!Number.isNaN(exactNumber)) {
+            const exactNumberSnap = await db.collection("users")
+                .where("mobile", "==", exactNumber)
+                .where("profile", "==", "customer")
+                .limit(10)
+                .get();
+
+            addCustomerDocs(exactNumberSnap);
+        }
+
+        if (!customerById.size) {
+            const snapshot = await db.collection("users")
+            .where("profile", "==", "customer")
+                .limit(500)
+            .get();
+
+            addCustomerDocs(snapshot);
+        }
+
+        const customers = Array.from(customerById.values())
+            .filter(customer => {
+                const customerMobile = normalizeDigits(customer.mobile);
+                return customerMobile === normalizedMobile
+                    || customerMobile.startsWith(normalizedMobile)
+                    || customerMobile.endsWith(normalizedMobile);
+            })
+            .slice(0, 10);
+
+        if (!customers.length) {
+            return res.status(200).json({ 
+                errorCode: 1,
+                message: "Customer not found",
+                customer: null,
+                customers: []
+            });
+        }
+
+        res.status(200).json({
+            message: "Customers fetched successfully",
+            customer: customers[0] || null,
+            customers
+        });
+    } catch (err) {
+        console.error(err);
+        logControllerError("getCustomerByMobileNo failed", err, req);
+        res.status(500).send(err);
+    }
+}
